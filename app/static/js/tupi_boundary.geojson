@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tupi Municipality",
+        "province": "South Cotabato",
+        "barangay_count": 16,
+        "barangays": "Acmonan, Bunao, Cebuano, Crossing Rubber, Kablon, Poblacion, Polonuling, Juan-Loreto Tamayo, Bololmala, Kalkam, Linan, Lunen, Miasong, Palian, Simbo, Tubeng",
+        "note": "Irregular outline (approx.); expanded east/south so eastern and southern barangays (e.g. Polonuling, Miasong, Simbo) sit inside the line vs OSM labels. Not survey-grade."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [124.825, 6.275],
+          [124.85, 6.278],
+          [124.88, 6.282],
+          [124.92, 6.285],
+          [124.96, 6.288],
+          [125.0, 6.29],
+          [125.05, 6.292],
+          [125.09, 6.3],
+          [125.105, 6.32],
+          [125.1, 6.35],
+          [125.095, 6.38],
+          [125.08, 6.405],
+          [125.05, 6.415],
+          [125.0, 6.418],
+          [124.95, 6.415],
+          [124.9, 6.41],
+          [124.85, 6.4],
+          [124.82, 6.37],
+          [124.815, 6.33],
+          [124.82, 6.3],
+          [124.825, 6.275]
+        ]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard | LIGTAS TUPI</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Modernized Color Palette */
+            --lt-primary: #0d9488;
+            --lt-primary-dark: #0f766e;
+            --lt-primary-light: #ccfbf1;
+            --lt-secondary: #64748b;
+            --lt-success: #10b981;
+            --lt-success-bg: #d1fae5;
+            --lt-warning: #f59e0b;
+            --lt-warning-bg: #fef3c7;
+            --lt-danger: #ef4444;
+            --lt-danger-bg: #fee2e2;
+            --lt-info: #3b82f6;
+            --lt-info-bg: #dbeafe;
+
+            --lt-bg: #f1f5f9;
+            --lt-surface: #ffffff;
+            --lt-text: #0f172a;
+            --lt-text-muted: #64748b;
+            --lt-border: #e2e8f0;
+
+            --lt-radius-lg: 24px;
+            --lt-radius: 16px;
+            --lt-radius-sm: 12px;
+
+            /* Sleek Shadows */
+            --lt-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --lt-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --lt-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --lt-shadow-hover: 0 20px 40px -8px rgba(13, 148, 136, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--lt-bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--lt-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--lt-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .lt-app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sleek Header styling */
+        .lt-header {
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            color: white;
+            padding: 1.25rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lt-header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .lt-branding h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            letter-spacing: -0.025em;
+        }
+
+        .lt-branding i {
+            color: #5eead4;
+        }
+
+        .lt-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lt-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            /* Pill shape */
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .lt-main {
+            flex: 1;
+            padding: 2.5rem 0;
+        }
+
+        .lt-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Analytics Title & Filter */
+        .lt-analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .lt-analytics-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--lt-text);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            letter-spacing: -0.025em;
+            margin: 0;
+        }
+
+        .lt-analytics-title i {
+            color: var(--lt-primary);
+            background: var(--lt-primary-light);
+            padding: 0.75rem;
+            border-radius: var(--lt-radius-sm);
+            font-size: 1.5rem;
+        }
+
+        .lt-filter-select {
+            padding: 0.75rem 3rem 0.75rem 1.5rem;
+            border: 1px solid var(--lt-border);
+            border-radius: 999px;
+            background-color: var(--lt-surface);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.25rem center;
+            background-size: 1rem;
+            color: var(--lt-text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            appearance: none;
+            cursor: pointer;
+            box-shadow: var(--lt-shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .lt-filter-select:focus {
+            outline: none;
+            border-color: var(--lt-primary);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
+        }
+
+        /* Stats Grid */
+        .lt-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .lt-stat-card {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--lt-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lt-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--lt-shadow-hover);
+            border-color: rgba(13, 148, 136, 0.3);
+        }
+
+        .lt-stat-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .lt-stat-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--lt-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .lt-stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--lt-text);
+            line-height: 1;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.025em;
+        }
+
+        .lt-stat-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            width: fit-content;
+        }
+
+        .lt-stat-change.positive {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .lt-stat-change.negative {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        /* Charts Grid Architecture */
+        .lt-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Date Range Picker Styling */
+        .date-range-container {
+            background: var(--lt-surface);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            border: 1px solid var(--lt-border);
+            box-shadow: var(--lt-shadow-sm);
+        }
+        
+        .date-range-container input[type="date"] {
+            border: 1px solid var(--lt-border);
+            border-radius: 8px;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .date-range-container input[type="date"]:focus {
+            outline: none;
+            border-color: var(--lt-primary);
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+        }
+        
+        /* Recommendations & Interpretation Styling */
+        .recommendation-item {
+            padding: 1rem;
+            border-radius: var(--lt-radius-sm);
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            transition: all 0.2s ease;
+        }
+        
+        .recommendation-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--lt-shadow);
+            border-color: var(--lt-primary-light);
+        }
+        
+        .recommendation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--lt-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .recommendation-content h6 {
+            font-weight: 600;
+            color: var(--lt-text);
+            font-size: 0.875rem;
+        }
+        
+        .interpretation-section {
+            padding: 1rem;
+            border-radius: var(--lt-radius-sm);
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+        }
+        
+        .interpretation-section h6 {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .interpretation-section p {
+            font-size: 0.8125rem;
+            line-height: 1.5;
+        }
+        
+        /* Specific override for full width sentiment section */
+        .lt-charts-grid.full-width {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 1024px) {
+            .lt-charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .lt-chart-card {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            box-shadow: var(--lt-shadow);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lt-chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--lt-text);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--lt-border);
+        }
+
+        .lt-chart-title i {
+            color: var(--lt-primary);
+        }
+
+        /* Canvas Wrappers */
+        .lt-chart-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 320px;
+            width: 100%;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Advanced Sentiment Styling */
+        .sentiment-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            height: 100%;
+            justify-content: center;
+        }
+
+        .sentiment-stat-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-radius: var(--lt-radius-sm);
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            border: 1px solid transparent;
+        }
+
+        .sentiment-stat-item:hover {
+            transform: translateX(6px);
+            background: var(--lt-surface);
+            border-color: var(--lt-border);
+            box-shadow: var(--lt-shadow);
+        }
+
+        .sentiment-stat-item.calm {
+            border-left: 4px solid var(--lt-success);
+        }
+
+        .sentiment-stat-item.concerned {
+            border-left: 4px solid var(--lt-info);
+        }
+
+        .sentiment-stat-item.distressed {
+            border-left: 4px solid var(--lt-warning);
+        }
+
+        .sentiment-stat-item.panicked {
+            border-left: 4px solid var(--lt-danger);
+        }
+
+        .sentiment-stat-icon {
+            font-size: 1.25rem;
+            margin-right: 1rem;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .sentiment-stat-item.calm .sentiment-stat-icon {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .sentiment-stat-item.concerned .sentiment-stat-icon {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .sentiment-stat-item.distressed .sentiment-stat-icon {
+            background: var(--lt-warning-bg);
+            color: var(--lt-warning);
+        }
+
+        .sentiment-stat-item.panicked .sentiment-stat-icon {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        .sentiment-stat-info {
+            flex: 1;
+        }
+
+        .sentiment-stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--lt-text);
+        }
+
+        .sentiment-stat-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sentiment-stat-percentage {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--lt-text-muted);
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Inner blocks override injected by JS */
+        #predictionInsights .bg-light,
+        #peakHours .bg-light {
+            background: #f8fafc !important;
+            border: 1px solid var(--lt-border) !important;
+            border-radius: var(--lt-radius-sm) !important;
+            transition: all 0.2s ease;
+        }
+
+        #peakHours .bg-light:hover {
+            transform: scale(1.02);
+            border-color: var(--lt-primary) !important;
+            box-shadow: var(--lt-shadow-sm);
+        }
+
+        #predictionInsights h6 {
+            color: var(--lt-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        #urgentIssues .alert-warning {
+            background: linear-gradient(to right, #fffbeb, #fef3c7) !important;
+            border: 1px solid #fde68a !important;
+            border-radius: var(--lt-radius) !important;
+            color: #92400e !important;
+            padding: 1.5rem !important;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        #urgentIssues .alert-warning i {
+            font-size: 1.5rem;
+            color: #d97706;
+        }
+
+        /* Loading & Error States */
+        .lt-loading {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--lt-secondary);
+            font-weight: 600;
+        }
+
+        .lt-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--lt-border);
+            border-top: 4px solid var(--lt-primary);
+            border-radius: 50%;
+            animation: spin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .lt-error {
+            background: var(--lt-danger-bg);
+            border: 1px solid #fca5a5;
+            color: var(--lt-danger);
+            padding: 1.5rem;
+            border-radius: var(--lt-radius-sm);
+            text-align: center;
+            margin: 1rem 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="lt-app">
+        <header class="lt-header">
+            <div class="lt-header-content">
+                <div class="lt-branding">
+                    <h1>
+                        <i class="fas fa-shield-halved"></i>
+                        LIGTAS TUPI
+                    </h1>
+                </div>
+                <div class="lt-header-actions">
+                    <a href="{{ url_for('admin.dashboard') }}" class="lt-btn">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin.reports') }}" class="lt-btn">
+                        <i class="fas fa-list-alt"></i> Reports
+                    </a>
+                    <a href="{{ url_for('admin.logout') }}" class="lt-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="lt-main">
+            <div class="lt-container">
+                <div class="lt-analytics-header">
+                    <h2 class="lt-analytics-title">
+                        <i class="fas fa-chart-line"></i>
+                        Analytics Dashboard
+                    </h2>
+                    <div class="lt-filters">
+                        <div class="d-flex gap-3 align-items-center flex-wrap">
+                            <!-- Preset Time Filter -->
+                            <select class="lt-filter-select" id="timeFilter" onchange="handleTimeFilterChange()">
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            
+                            <!-- Date Range Picker (Hidden by default) -->
+                            <div class="date-range-container" id="dateRangeContainer" style="display: none;">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <input type="date" class="form-control form-control-sm" id="startDate" max="">
+                                    <span class="text-muted">to</span>
+                                    <input type="date" class="form-control form-control-sm" id="endDate" max="">
+                                    <button class="btn btn-sm lt-btn-primary" onclick="applyDateRange()">
+                                        <i class="fas fa-search"></i> Apply
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Clear Filter Button -->
+                            <button class="btn btn-sm btn-outline-secondary" id="clearFilterBtn" onclick="clearFilters()" style="display: none;">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lt-loading" id="loadingSpinner">
+                    <div class="lt-spinner"></div>
+                    <p>Gathering robust insights and analytics...</p>
+                </div>
+
+                <div class="lt-error" id="errorMessage" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Failed to load analytics data. Please try again.</p>
+                </div>
+
+                <div id="analyticsContent" style="display: none;">
+                    <!-- Statistics Cards -->
+                    <div class="lt-stats-grid">
+                        <div class="lt-stat-card">
+                            <div class="lt-stat-header">
+                                <div class="lt-stat-title">Total Reports</div>
+                                <div class="lt-stat-icon" style="background: var(--lt-info-bg); color: var(--lt-info);">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                            </div>
+                            <div class="lt-stat-value" id="totalReports">0</div>
+                            <div class="lt-stat-change" id="totalReportsChange">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>0%</span>
+                            </div>
+                        </div>
+
+                        <div class="lt-stat-card">
+                            <div class="lt-stat-header">
+                                <div class="lt-stat-title">Urgent Reports</div>
+                                <div class="lt-stat-icon"
+                                    style="background: var(--lt-danger-bg); color: var(--lt-danger);">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div class="lt-stat-value" id="urgentReports">0</div>
+                            <div class="lt-stat-change" id="urgentReportsChange">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>0%</span>
+                            </div>
+                        </div>
+
+                        <div class="lt-stat-card">
+                            <div class="lt-stat-header">
+                                <div class="lt-stat-title">Avg. Satisfaction</div>
+                                <div class="lt-stat-icon"
+                                    style="background: var(--lt-success-bg); color: var(--lt-success);">
+                                    <i class="fas fa-smile"></i>
+                                </div>
+                            </div>
+                            <div class="lt-stat-value" id="avgSatisfaction">0%</div>
+                            <div class="lt-stat-change" id="avgSatisfactionChange">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>0%</span>
+                            </div>
+                        </div>
+
+                        <div class="lt-stat-card">
+                            <div class="lt-stat-header">
+                                <div class="lt-stat-title">Response Rate</div>
+                                <div class="lt-stat-icon"
+                                    style="background: var(--lt-warning-bg); color: var(--lt-warning);">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div class="lt-stat-value" id="responseRate">0%</div>
+                            <div class="lt-stat-change" id="responseRateChange">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendations & Interpretation -->
+                    <div class="row mb-4">
+                        <!-- AI Recommendations -->
+                        <div class="col-lg-6 mb-3">
+                            <div class="lt-chart-card h-100">
+                                <h3 class="lt-chart-title">
+                                    <i class="fas fa-lightbulb"></i>
+                                    AI Recommendations
+                                </h3>
+                                <div id="recommendationsContainer">
+                                    <div class="recommendation-item mb-3">
+                                        <div class="d-flex align-items-start">
+                                            <div class="recommendation-icon me-3">
+                                                <i class="fas fa-chart-line" style="color: var(--lt-primary);"></i>
+                                            </div>
+                                            <div class="recommendation-content">
+                                                <h6 class="mb-1">Trend Analysis</h6>
+                                                <p class="mb-0 text-muted small" id="trendRecommendation">
+                                                    Analyzing current trends to provide actionable insights...
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item mb-3">
+                                        <div class="d-flex align-items-start">
+                                            <div class="recommendation-icon me-3">
+                                                <i class="fas fa-users" style="color: var(--lt-info);"></i>
+                                            </div>
+                                            <div class="recommendation-content">
+                                                <h6 class="mb-1">Resource Allocation</h6>
+                                                <p class="mb-0 text-muted small" id="resourceRecommendation">
+                                                    Evaluating workload distribution across departments...
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item mb-3">
+                                        <div class="d-flex align-items-start">
+                                            <div class="recommendation-icon me-3">
+                                                <i class="fas fa-exclamation-triangle" style="color: var(--lt-warning);"></i>
+                                            </div>
+                                            <div class="recommendation-content">
+                                                <h6 class="mb-1">Risk Assessment</h6>
+                                                <p class="mb-0 text-muted small" id="riskRecommendation">
+                                                    Assessing potential risks and urgent issues...
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="recommendation-item">
+                                        <div class="d-flex align-items-start">
+                                            <div class="recommendation-icon me-3">
+                                                <i class="fas fa-trophy" style="color: var(--lt-success);"></i>
+                                            </div>
+                                            <div class="recommendation-content">
+                                                <h6 class="mb-1">Performance Optimization</h6>
+                                                <p class="mb-0 text-muted small" id="performanceRecommendation">
+                                                    Identifying opportunities for improvement...
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data Interpretation -->
+                        <div class="col-lg-6 mb-3">
+                            <div class="lt-chart-card h-100">
+                                <h3 class="lt-chart-title">
+                                    <i class="fas fa-microscope"></i>
+                                    Data Interpretation
+                                </h3>
+                                <div id="interpretationContainer">
+                                    <div class="interpretation-section mb-3">
+                                        <h6 class="text-primary mb-2">
+                                            <i class="fas fa-chart-area me-2"></i>Overall Performance
+                                        </h6>
+                                        <p class="mb-2 small" id="overallInterpretation">
+                                            Calculating overall system performance metrics...
+                                        </p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" id="overallProgressBar" role="progressbar" style="width: 0%; background-color: var(--lt-primary);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="interpretation-section mb-3">
+                                        <h6 class="text-info mb-2">
+                                            <i class="fas fa-clock me-2"></i>Response Efficiency
+                                        </h6>
+                                        <p class="mb-2 small" id="responseInterpretation">
+                                            Analyzing response time patterns and efficiency...
+                                        </p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" id="responseProgressBar" role="progressbar" style="width: 0%; background-color: var(--lt-info);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="interpretation-section mb-3">
+                                        <h6 class="text-success mb-2">
+                                            <i class="fas fa-heart me-2"></i>Citizen Satisfaction
+                                        </h6>
+                                        <p class="mb-2 small" id="satisfactionInterpretation">
+                                            Evaluating citizen satisfaction trends...
+                                        </p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" id="satisfactionProgressBar" role="progressbar" style="width: 0%; background-color: var(--lt-success);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="interpretation-section">
+                                        <h6 class="text-warning mb-2">
+                                            <i class="fas fa-bell me-2"></i>Alert Status
+                                        </h6>
+                                        <p class="mb-2 small" id="alertInterpretation">
+                                            Monitoring system alerts and notifications...
+                                        </p>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" id="alertProgressBar" role="progressbar" style="width: 0%; background-color: var(--lt-warning);" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid 1 -->
+                    <div class="lt-charts-grid">
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Reports by Category
+                            </h3>
+                            <div class="lt-chart-wrapper">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-chart-pie"></i>
+                                Priority Distribution
+                            </h3>
+                            <div class="lt-chart-wrapper">
+                                <canvas id="priorityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid 2 -->
+                    <div class="lt-charts-grid">
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-brain"></i>
+                                AI Category Analysis
+                            </h3>
+                            <div class="lt-chart-wrapper">
+                                <canvas id="categoryAnalysisChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-building"></i>
+                                Department Workload Management
+                            </h3>
+                            <div class="lt-chart-wrapper">
+                                <canvas id="workloadChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Sentiment Analysis (Full Width Grid) -->
+                    <div class="lt-charts-grid full-width">
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-heart-pulse"></i>
+                                AI Sentiment Analysis
+                            </h3>
+                            <div class="row h-100 align-items-center mt-2">
+                                <div class="col-md-7 mb-4 mb-md-0">
+                                    <div class="lt-chart-wrapper" style="min-height: 350px;">
+                                        <canvas id="sentimentChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="sentiment-stats">
+                                        <div class="sentiment-stat-item calm">
+                                            <div class="sentiment-stat-icon">
+                                                <i class="fas fa-smile"></i>
+                                            </div>
+                                            <div class="sentiment-stat-info">
+                                                <div class="sentiment-stat-label">Calm</div>
+                                                <div class="sentiment-stat-number" id="calmCount">0</div>
+                                                <div class="sentiment-stat-percentage" id="calmPercentage">0%</div>
+                                            </div>
+                                        </div>
+                                        <div class="sentiment-stat-item concerned">
+                                            <div class="sentiment-stat-icon">
+                                                <i class="fas fa-meh"></i>
+                                            </div>
+                                            <div class="sentiment-stat-info">
+                                                <div class="sentiment-stat-label">Concerned</div>
+                                                <div class="sentiment-stat-number" id="concernedCount">0</div>
+                                                <div class="sentiment-stat-percentage" id="concernedPercentage">0%</div>
+                                            </div>
+                                        </div>
+                                        <div class="sentiment-stat-item distressed">
+                                            <div class="sentiment-stat-icon">
+                                                <i class="fas fa-frown"></i>
+                                            </div>
+                                            <div class="sentiment-stat-info">
+                                                <div class="sentiment-stat-label">Distressed</div>
+                                                <div class="sentiment-stat-number" id="distressedCount">0</div>
+                                                <div class="sentiment-stat-percentage" id="distressedPercentage">0%
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="sentiment-stat-item panicked">
+                                            <div class="sentiment-stat-icon">
+                                                <i class="fas fa-tired"></i>
+                                            </div>
+                                            <div class="sentiment-stat-info">
+                                                <div class="sentiment-stat-label">Panicked</div>
+                                                <div class="sentiment-stat-number" id="panickedCount">0</div>
+                                                <div class="sentiment-stat-percentage" id="panickedPercentage">0%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Predictions -->
+                    <div class="lt-charts-grid">
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-bolt"></i>
+                                Issue Predictions
+                            </h3>
+                            <div id="predictionInsights" class="d-flex flex-column h-100">
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded mb-3 text-center">
+                                            <h6>Risk Level</h6>
+                                            <div class="h3 mb-0 text-danger fw-bold" id="riskLevel">
+                                                High
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded mb-3 text-center">
+                                            <h6>Avg Reports/Day</h6>
+                                            <div class="h3 mb-0 text-primary fw-bold" id="avgReportsPerDay">
+                                                0
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row flex-grow-1">
+                                    <div class="col-md-12 d-flex flex-column">
+                                        <div class="p-3 bg-light rounded mb-3 flex-grow-1">
+                                            <h6>Prediction Analysis</h6>
+                                            <div class="chart-container">
+                                                <canvas id="predictionChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <h6>Peak Reporting Hours</h6>
+                                    <div id="peakHours" class="mt-2">
+                                        <!-- Will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lt-chart-card">
+                            <h3 class="lt-chart-title">
+                                <i class="fas fa-bell"></i>
+                                Urgent Issues Focus
+                            </h3>
+                            <div id="urgentIssues" class="mt-2">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentFilter = 'today';
+        let analyticsData = null;
+        let charts = {}; // Store chart instances
+
+        // Load analytics on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadAnalytics();
+        });
+
+        async function loadAnalytics() {
+            const filter = document.getElementById('timeFilter').value;
+            currentFilter = filter;
+
+            console.log('Loading analytics for filter:', filter);
+
+            // Show loading
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('analyticsContent').style.display = 'none';
+
+            try {
+                let apiUrl = `/admin/api/analytics?filter=${filter}`;
+                
+                // Add date range parameters if custom range is selected
+                if (filter === 'custom') {
+                    const startDate = document.getElementById('startDate').value;
+                    const endDate = document.getElementById('endDate').value;
+                    if (startDate && endDate) {
+                        apiUrl += `&start_date=${startDate}&end_date=${endDate}`;
+                    }
+                }
+                
+                const response = await fetch(apiUrl);
+                console.log('Response status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('Analytics data received:', data);
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                analyticsData = data;
+                updateStats(data);
+                updateCharts(data);
+                updateRecommendations(data);
+                updateInterpretation(data);
+
+                // Show content
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('analyticsContent').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('errorMessage').innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Failed to load analytics data: ${error.message}</p>
+                `;
+            }
+        }
+
+        // Date Range Picker Functions
+        function handleTimeFilterChange() {
+            const filter = document.getElementById('timeFilter').value;
+            const dateRangeContainer = document.getElementById('dateRangeContainer');
+            const clearFilterBtn = document.getElementById('clearFilterBtn');
+            
+            if (filter === 'custom') {
+                dateRangeContainer.style.display = 'block';
+                clearFilterBtn.style.display = 'inline-block';
+                setDefaultDateRange();
+            } else {
+                dateRangeContainer.style.display = 'none';
+                clearFilterBtn.style.display = 'none';
+                loadAnalytics();
+            }
+        }
+
+        function setDefaultDateRange() {
+            const today = new Date();
+            const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('startDate').value = lastWeek.toISOString().split('T')[0];
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            document.getElementById('startDate').max = today.toISOString().split('T')[0];
+            document.getElementById('endDate').max = today.toISOString().split('T')[0];
+        }
+
+        function applyDateRange() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date must be before end date');
+                return;
+            }
+            
+            loadAnalytics();
+        }
+
+        function clearFilters() {
+            document.getElementById('timeFilter').value = 'today';
+            document.getElementById('dateRangeContainer').style.display = 'none';
+            document.getElementById('clearFilterBtn').style.display = 'none';
+            loadAnalytics();
+        }
+
+        // AI Recommendations Function
+        function updateRecommendations(data) {
+            const totalReports = data.total_reports || 0;
+            const urgentCount = data.urgent_count || 0;
+            const avgSatisfaction = data.avg_satisfaction || 0;
+            const responseRate = data.response_rate || 0;
+            const categoryData = data.category_stats || {};
+            const departmentData = data.department_workload || {};
+            
+            // Trend Analysis Recommendation
+            const trendElement = document.getElementById('trendRecommendation');
+            if (totalReports > 100) {
+                trendElement.textContent = `High volume detected (${totalReports} reports). Consider implementing automated triage to improve efficiency by 25%.`;
+            } else if (totalReports > 50) {
+                trendElement.textContent = `Moderate report volume (${totalReports} reports). Current staffing levels appear adequate for the workload.`;
+            } else {
+                trendElement.textContent = `Low report volume (${totalReports} reports). Opportunity to focus on quality improvement and citizen engagement.`;
+            }
+            
+            // Resource Allocation Recommendation
+            const resourceElement = document.getElementById('resourceRecommendation');
+            const maxDept = Object.entries(departmentData).reduce((max, [dept, data]) => 
+                (data.active_cases || 0) > (max[1]?.active_cases || 0) ? [dept, data] : max, ['', {}]);
+            
+            if (maxDept[0]) {
+                resourceElement.textContent = `${maxDept[0]} department has highest workload (${maxDept[1].active_cases} cases). Consider reallocating resources or adding temporary staff.`;
+            } else {
+                resourceElement.textContent = `Workload distribution appears balanced across all departments.`;
+            }
+            
+            // Risk Assessment Recommendation
+            const riskElement = document.getElementById('riskRecommendation');
+            const urgentPercentage = totalReports > 0 ? (urgentCount / totalReports * 100) : 0;
+            
+            if (urgentPercentage > 20) {
+                riskElement.textContent = `High urgent report rate (${urgentPercentage.toFixed(1)}%). Recommend immediate review of escalation protocols and emergency response procedures.`;
+            } else if (urgentPercentage > 10) {
+                riskElement.textContent = `Moderate urgent report rate (${urgentPercentage.toFixed(1)}%). Monitor trends and ensure adequate emergency response capacity.`;
+            } else {
+                riskElement.textContent = `Low urgent report rate (${urgentPercentage.toFixed(1)}%). Current risk management procedures appear effective.`;
+            }
+            
+            // Performance Optimization Recommendation
+            const performanceElement = document.getElementById('performanceRecommendation');
+            if (avgSatisfaction < 70) {
+                performanceElement.textContent = `Citizen satisfaction below target (${avgSatisfaction}%). Focus on improving response times and communication quality.`;
+            } else if (responseRate < 80) {
+                performanceElement.textContent = `Response rate needs improvement (${responseRate}%). Implement automated acknowledgment system to improve citizen experience.`;
+            } else {
+                performanceElement.textContent = `Performance metrics are within acceptable ranges. Continue monitoring for optimization opportunities.`;
+            }
+        }
+
+        // Data Interpretation Function
+        function updateInterpretation(data) {
+            const totalReports = data.total_reports || 0;
+            const urgentCount = data.urgent_count || 0;
+            const avgSatisfaction = data.avg_satisfaction || 0;
+            const responseRate = data.response_rate || 0;
+            const sentimentData = data.sentiment_stats || {};
+            
+            // Overall Performance
+            const overallScore = Math.min(100, (avgSatisfaction * 0.4 + responseRate * 0.6));
+            const overallElement = document.getElementById('overallInterpretation');
+            const overallProgressBar = document.getElementById('overallProgressBar');
+            
+            overallElement.textContent = `System performing at ${overallScore.toFixed(1)}% efficiency. ${overallScore >= 80 ? 'Excellent performance across all metrics.' : overallScore >= 60 ? 'Good performance with room for improvement.' : 'Performance requires attention and optimization.'}`;
+            overallProgressBar.style.width = `${overallScore}%`;
+            overallProgressBar.setAttribute('aria-valuenow', overallScore);
+            
+            // Response Efficiency
+            const responseScore = responseRate;
+            const responseElement = document.getElementById('responseInterpretation');
+            const responseProgressBar = document.getElementById('responseProgressBar');
+            
+            responseElement.textContent = `Response efficiency at ${responseScore}%. ${responseScore >= 85 ? 'Outstanding response times.' : responseScore >= 70 ? 'Adequate response performance.' : 'Response times need improvement.'}`;
+            responseProgressBar.style.width = `${responseScore}%`;
+            responseProgressBar.setAttribute('aria-valuenow', responseScore);
+            
+            // Citizen Satisfaction
+            const satisfactionScore = avgSatisfaction;
+            const satisfactionElement = document.getElementById('satisfactionInterpretation');
+            const satisfactionProgressBar = document.getElementById('satisfactionProgressBar');
+            
+            satisfactionElement.textContent = `Citizen satisfaction at ${satisfactionScore}%. ${satisfactionScore >= 80 ? 'High citizen satisfaction levels.' : satisfactionScore >= 65 ? 'Moderate satisfaction with improvement potential.' : 'Satisfaction requires immediate attention.'}`;
+            satisfactionProgressBar.style.width = `${satisfactionScore}%`;
+            satisfactionProgressBar.setAttribute('aria-valuenow', satisfactionScore);
+            
+            // Alert Status
+            const totalSentiment = Object.values(sentimentData).reduce((sum, val) => sum + val, 0);
+            const panickedCount = sentimentData['Panicked'] || 0;
+            const distressedCount = sentimentData['Distressed'] || 0;
+            const alertScore = totalSentiment > 0 ? Math.max(0, 100 - ((panickedCount + distressedCount) / totalSentiment * 100)) : 100;
+            const alertElement = document.getElementById('alertInterpretation');
+            const alertProgressBar = document.getElementById('alertProgressBar');
+            
+            alertElement.textContent = `System alert level at ${alertScore.toFixed(1)}%. ${alertScore >= 80 ? 'Low alert levels - system stable.' : alertScore >= 60 ? 'Moderate alerts - monitor closely.' : 'High alert levels - immediate attention required.'}`;
+            alertProgressBar.style.width = `${alertScore}%`;
+            alertProgressBar.setAttribute('aria-valuenow', alertScore);
+        }
+
+        function updateStats(data) {
+            console.log('updateStats called with data:', data);
+
+            // Update statistics cards
+            document.getElementById('totalReports').textContent = data.total_reports || 0;
+            document.getElementById('urgentReports').textContent = data.urgent_count || 0;
+            document.getElementById('avgSatisfaction').textContent = (data.avg_satisfaction || 0) + '%';
+            document.getElementById('responseRate').textContent = (data.response_rate || 0) + '%';
+
+            // Update sentiment stats with percentages
+            const sentimentStats = data.sentiment_stats || {};
+            const totalSentiment = Object.values(sentimentStats).reduce((sum, count) => sum + count, 0);
+
+            // Update each sentiment type with count and percentage
+            const sentimentTypes = [
+                { name: 'Calm', id: 'calmCount', percentageId: 'calmPercentage' },
+                { name: 'Concerned', id: 'concernedCount', percentageId: 'concernedPercentage' },
+                { name: 'Distressed', id: 'distressedCount', percentageId: 'distressedPercentage' },
+                { name: 'Panicked', id: 'panickedCount', percentageId: 'panickedPercentage' }
+            ];
+
+            sentimentTypes.forEach(sentiment => {
+                const count = sentimentStats[sentiment.name] || 0;
+                const percentage = totalSentiment > 0 ? ((count / totalSentiment) * 100).toFixed(1) : 0;
+
+                // Update count
+                const countElement = document.getElementById(sentiment.id);
+                if (countElement) {
+                    countElement.textContent = count;
+                }
+
+                // Update percentage
+                const percentageElement = document.getElementById(sentiment.percentageId);
+                if (percentageElement) {
+                    percentageElement.innerHTML = `<i class="fas fa-percentage" style="font-size:0.7rem; margin-top:2px;"></i><span>${percentage}%</span>`;
+                }
+            });
+
+            // Update change indicators (placeholder logic)
+            updateChangeIndicators();
+        }
+
+        function updateChangeIndicators() {
+            // Placeholder for change indicators - can be implemented with historical data
+            const changeElements = [
+                'totalReportsChange', 'urgentReportsChange',
+                'avgSatisfactionChange', 'responseRateChange'
+            ];
+
+            changeElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.className = 'lt-stat-change positive';
+                    element.innerHTML = '<i class="fas fa-arrow-up"></i><span>+0%</span>';
+                }
+            });
+        }
+
+        function updateCharts(data) {
+            // Destroy existing charts before creating new ones
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            charts = {};
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            charts.category = new Chart(categoryCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data.category_stats || {}),
+                    datasets: [{
+                        label: 'Reports by Category',
+                        data: Object.values(data.category_stats || {}),
+                        backgroundColor: [
+                            'rgba(13, 148, 136, 0.8)',
+                            'rgba(217, 119, 6, 0.8)',
+                            'rgba(190, 18, 60, 0.8)',
+                            'rgba(37, 99, 235, 0.8)',
+                            'rgba(5, 150, 105, 0.8)',
+                            'rgba(100, 116, 139, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(13, 148, 136, 1)',
+                            'rgba(217, 119, 6, 1)',
+                            'rgba(190, 18, 60, 1)',
+                            'rgba(37, 99, 235, 1)',
+                            'rgba(5, 150, 105, 1)',
+                            'rgba(100, 116, 139, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Priority Chart
+            const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+            charts.priority = new Chart(priorityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Urgent', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [
+                            data.urgent_count || 0,
+                            data.high_count || 0,
+                            data.medium_count || 0,
+                            data.low_count || 0
+                        ],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',   // Danger
+                            'rgba(245, 158, 11, 0.8)',  // Warning
+                            'rgba(59, 130, 246, 0.8)',  // Info
+                            'rgba(148, 163, 184, 0.8)'  // Secondary
+                        ],
+                        borderColor: [
+                            '#ffffff',
+                            '#ffffff',
+                            '#ffffff',
+                            '#ffffff'
+                        ],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Sentiment Chart
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            const sentimentData = data.sentiment_stats || {};
+
+            // Calculate total sentiment responses
+            const totalSentiment = Object.values(sentimentData).reduce((sum, count) => sum + count, 0);
+
+            charts.sentiment = new Chart(sentimentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(sentimentData),
+                    datasets: [{
+                        data: Object.values(sentimentData),
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)',  // Calm - Green
+                            'rgba(59, 130, 246, 0.8)',  // Concerned - Blue
+                            'rgba(245, 158, 11, 0.8)',  // Distressed - Orange
+                            'rgba(239, 68, 68, 0.8)'    // Panicked - Red
+                        ],
+                        borderColor: [
+                            '#ffffff',
+                            '#ffffff',
+                            '#ffffff',
+                            '#ffffff'
+                        ],
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = totalSentiment > 0 ? ((value / totalSentiment) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '75%'
+                }
+            });
+
+            // AI Category Analysis Chart
+            const categoryAnalysisCtx = document.getElementById('categoryAnalysisChart').getContext('2d');
+            const categoryAnalysisData = data.category_analysis || {};
+            const categoryLabels = Object.keys(categoryAnalysisData);
+            const urgencyScores = categoryLabels.map(cat => categoryAnalysisData[cat]?.urgency_score || 0);
+            const trendIndicators = categoryLabels.map(cat => categoryAnalysisData[cat]?.trend === 'increasing' ? 1 : 0);
+
+            charts.categoryAnalysis = new Chart(categoryAnalysisCtx, {
+                type: 'bar',
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        label: 'Urgency Score',
+                        data: urgencyScores,
+                        backgroundColor: urgencyScores.map(score =>
+                            score > 3 ? 'rgba(239, 68, 68, 0.8)' :
+                                score > 2 ? 'rgba(245, 158, 11, 0.8)' :
+                                    'rgba(59, 130, 246, 0.8)'
+                        ),
+                        borderColor: urgencyScores.map(score =>
+                            score > 3 ? 'rgba(239, 68, 68, 1)' :
+                                score > 2 ? 'rgba(245, 158, 11, 1)' :
+                                    'rgba(59, 130, 246, 1)'
+                        ),
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function (context) {
+                                    const category = categoryLabels[context.dataIndex];
+                                    const analysis = categoryAnalysisData[category];
+                                    return [
+                                        `Count: ${analysis.count}`,
+                                        `Urgency: ${analysis.urgency_score}/10`,
+                                        `Trend: ${analysis.trend}`,
+                                        `Spike: ${analysis.recent_spike ? 'Yes' : 'No'}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            title: {
+                                display: true,
+                                text: 'Urgency Score'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Department Workload Chart
+            const workloadCtx = document.getElementById('workloadChart').getContext('2d');
+            const workloadData = data.department_workload || {};
+            const departmentLabels = Object.keys(workloadData); // All departments
+            const workloadScores = departmentLabels.map(dept => workloadData[dept]?.workload_score || 0);
+            const activeReports = departmentLabels.map(dept => workloadData[dept]?.active_reports || 0);
+            const capacityColors = departmentLabels.map(dept => {
+                const status = workloadData[dept]?.capacity_status || 'Normal';
+                return status === 'Overloaded' ? 'rgba(239, 68, 68, 0.8)' :
+                    status === 'Heavy' ? 'rgba(245, 158, 11, 0.8)' :
+                        status === 'Normal' ? 'rgba(59, 130, 246, 0.8)' :
+                            'rgba(16, 185, 129, 0.8)';
+            });
+
+            charts.workload = new Chart(workloadCtx, {
+                type: 'bar',
+                data: {
+                    labels: departmentLabels,
+                    datasets: [
+                        {
+                            label: 'Workload Score',
+                            data: workloadScores,
+                            backgroundColor: capacityColors,
+                            borderColor: capacityColors.map(color => color.replace('0.8', '1')),
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Active Reports',
+                            data: activeReports,
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 2,
+                            type: 'line',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 10
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function (context) {
+                                    const dept = context.label;
+                                    const deptData = workloadData[dept];
+                                    if (deptData) {
+                                        return [
+                                            `Status: ${deptData.capacity_status}`,
+                                            `Efficiency: ${deptData.efficiency}`,
+                                            `Response Rate: ${deptData.response_rate}%`,
+                                            `Urgent: ${deptData.urgent_reports}`,
+                                            `High Priority: ${deptData.high_priority}`
+                                        ];
+                                    }
+                                    return [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Workload Score (0-10)'
+                            },
+                            beginAtZero: true,
+                            max: 10
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Active Reports'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    }
+                }
+            });
+
+            // Prediction Analysis Chart
+            console.log('Creating prediction chart...');
+            const predictionCtx = document.getElementById('predictionChart');
+            console.log('Canvas element found:', predictionCtx);
+
+            if (!predictionCtx) {
+                console.error('Prediction chart canvas not found - HTML element missing');
+                return;
+            }
+
+            const ctx = predictionCtx.getContext('2d');
+            console.log('Canvas context obtained:', ctx);
+
+            if (!ctx) {
+                console.error('Could not get prediction chart context');
+                return;
+            }
+
+            const predictionData = data.prediction_analysis || {};
+            const trendData = predictionData.trend_analysis || {};
+            const categoryPatterns = predictionData.category_patterns || {};
+            const riskFactors = predictionData.risk_factors || {};
+
+            // Prepare data for prediction chart
+            const predictionLabels = ['Current Period', 'Previous Period', 'Risk Factors'];
+            const predictionValues = [
+                trendData.current_period_count || 0,
+                trendData.previous_period_count || 0,
+                (riskFactors.urgency_trend || 0) / 10 // Scale down risk factor for visualization
+            ];
+
+            console.log('Prediction chart data:', {
+                labels: predictionLabels,
+                values: predictionValues,
+                trendData: trendData,
+                riskFactors: riskFactors
+            });
+
+            // Check if all values are zero or undefined
+            const hasValidData = predictionValues.some(val => val > 0);
+            if (!hasValidData) {
+                console.warn('No valid prediction data available');
+                // Still create chart with zero values for consistency
+            }
+
+            // Destroy existing chart if it exists
+            if (charts.prediction) {
+                console.log('Destroying existing prediction chart');
+                charts.prediction.destroy();
+            }
+
+            console.log('Creating new prediction chart with data:', {
+                labels: predictionLabels,
+                values: predictionValues,
+                trendData: trendData,
+                riskFactors: riskFactors
+            });
+
+            charts.prediction = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: predictionLabels,
+                    datasets: [{
+                        label: 'Prediction Metrics',
+                        data: predictionValues,
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',  // Current Period - Blue
+                            'rgba(245, 158, 11, 0.8)',  // Previous Period - Yellow
+                            'rgba(239, 68, 68, 0.8)'    // Risk Factors - Red
+                        ],
+                        borderColor: [
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    devicePixelRatio: 2,
+                    resizeDelay: 0,
+                    animation: {
+                        duration: 1000,
+                        onComplete: function () {
+                            console.log('Prediction chart animation completed');
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+
+                                    if (label === 'Current Period' || label === 'Previous Period') {
+                                        return `${label}: ${value} reports`;
+                                    } else if (label === 'Risk Factors') {
+                                        return `Risk Level: ${Math.round(value * 10)}%`;
+                                    }
+                                    return `${label}: ${value}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Count / Risk Level'
+                            }
+                        }
+                    }
+                }
+            });
+
+            console.log('Prediction chart created successfully');
+
+            // Update Prediction Insights
+            updatePredictionInsights(data.prediction_analysis || {}, data);
+        }
+
+        function updatePredictionInsights(predictions, data) {
+            // Update risk level
+            const riskElement = document.getElementById('riskLevel');
+            if (riskElement) {
+                riskElement.textContent = predictions.risk_level || 'Low';
+            }
+
+            // Update average reports per day
+            const avgElement = document.getElementById('avgReportsPerDay');
+            if (avgElement) {
+                avgElement.textContent = predictions.avg_reports_per_day || 0;
+            }
+
+            // Update peak hours
+            const peakHoursElement = document.getElementById('peakHours');
+            if (peakHoursElement && predictions.peak_hours) {
+                peakHoursElement.innerHTML = predictions.peak_hours.map(hour =>
+                    `<div class="d-flex justify-content-between align-items-center p-2 bg-light rounded mb-2">
+                        <span><strong>${hour.hour}:00</strong></span>
+                        <span class="badge" style="background-color: var(--lt-primary); padding: 0.5em 0.75em; border-radius: 99px;">${hour.count} reports</span>
+                    </div>`
+                ).join('');
+            }
+
+            // Update urgent issues
+            const urgentElement = document.getElementById('urgentIssues');
+            if (urgentElement) {
+                const urgentCount = Object.values(data.sentiment_stats || {}).reduce((sum, val) => sum + val, 0);
+                urgentElement.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-3"></i>
+                        <div>
+                            <strong>${urgentCount}</strong> urgent issues require immediate attention. Ensure necessary protocols are observed.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        async function exportAnalytics(format) {
+            try {
+                const filter = currentFilter;
+                let exportUrl = `/admin/export/${format}?filter=${filter}`;
+                
+                // Add date range parameters if custom range is selected
+                if (filter === 'custom') {
+                    const startDate = document.getElementById('startDate').value;
+                    const endDate = document.getElementById('endDate').value;
+                    if (startDate && endDate) {
+                        exportUrl += `&start_date=${startDate}&end_date=${endDate}`;
+                    }
+                }
+                
+                window.location.href = exportUrl;
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Failed to export analytics. Please try again.');
+            }
+        }
+    </script>
+</body>
+
+</html>

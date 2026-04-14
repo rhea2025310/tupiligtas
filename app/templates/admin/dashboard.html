@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ligtas Tupi</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --lt-primary: #0d9488;
+            --lt-primary-dark: #0f766e;
+            --lt-secondary: #64748b;
+            --lt-success: #10b981;
+            --lt-success-bg: #d1fae5;
+            --lt-warning: #f59e0b;
+            --lt-warning-bg: #fef3c7;
+            --lt-danger: #ef4444;
+            --lt-danger-bg: #fee2e2;
+            --lt-info: #3b82f6;
+            --lt-info-bg: #dbeafe;
+            --lt-purple: #8b5cf6;
+            --lt-purple-bg: #ede9fe;
+            --lt-gray: #94a3b8;
+            --lt-gray-bg: #f1f5f9;
+
+            --lt-bg: #f8fafc;
+            --lt-surface: #ffffff;
+            --lt-text: #0f172a;
+            --lt-text-muted: #64748b;
+            --lt-border: #e2e8f0;
+
+            --lt-radius-lg: 24px;
+            --lt-radius: 16px;
+            --lt-radius-sm: 12px;
+
+            --lt-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --lt-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --lt-shadow-hover: 0 20px 40px -8px rgba(13, 148, 136, 0.15);
+        }
+
+        body {
+            background: var(--lt-bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--lt-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--lt-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Header Styling */
+        .dashboard-header {
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.025em;
+        }
+
+        .header-title h1 i {
+            color: #5eead4;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-left: 38px;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Notification & Buttons */
+        .notification-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--lt-danger);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 99px;
+            min-width: 20px;
+            text-align: center;
+            border: 2px solid #0f766e;
+        }
+
+        .notifications-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 15px;
+            min-width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            border-radius: var(--lt-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .notifications-dropdown .card {
+            border: none;
+            border-radius: var(--lt-radius);
+            overflow: hidden;
+        }
+
+        .notifications-dropdown .card-header {
+            background: var(--lt-primary) !important;
+            border-bottom: none;
+            padding: 1rem;
+        }
+
+        .analytics-btn,
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .analytics-btn:hover,
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: var(--lt-surface);
+            border-radius: var(--lt-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--lt-shadow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--lt-border);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--lt-shadow-hover);
+            border-color: rgba(13, 148, 136, 0.3);
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: var(--lt-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.total {
+            background: var(--lt-purple-bg);
+            color: var(--lt-purple);
+        }
+
+        .stat-icon.pending {
+            background: var(--lt-gray-bg);
+            color: var(--lt-gray);
+        }
+
+        .stat-icon.progress {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .stat-icon.resolved {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .stat-icon.escalated {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        .stat-icon.satisfaction {
+            background: var(--lt-warning-bg);
+            color: var(--lt-warning);
+        }
+
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--lt-text);
+            line-height: 1;
+            letter-spacing: -0.025em;
+        }
+
+        .stat-label {
+            color: var(--lt-secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 8px;
+        }
+
+        /* Content Containers */
+        .map-container,
+        .recent-reports,
+        .quick-actions,
+        .category-chart,
+        .priority-chart {
+            background: var(--lt-surface);
+            border-radius: var(--lt-radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--lt-shadow);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--lt-border);
+        }
+
+        h5 {
+            font-weight: 800;
+            color: var(--lt-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 1.15rem;
+        }
+
+        h5 i {
+            color: var(--lt-primary);
+        }
+
+        /* Map */
+        #adminMap {
+            height: 420px;
+            border-radius: var(--lt-radius);
+            border: 1px solid var(--lt-border);
+            z-index: 1;
+        }
+
+        /* Table Styling */
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: var(--lt-gray-bg);
+            color: var(--lt-secondary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            border-bottom: 2px solid var(--lt-border);
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--lt-border);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-pending {
+            background: var(--lt-gray-bg);
+            color: var(--lt-secondary);
+        }
+
+        .status-in-progress {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .status-resolved {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .status-escalated {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        .priority-badge {
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .priority-urgent {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        .priority-high {
+            background: var(--lt-warning-bg);
+            color: var(--lt-warning);
+        }
+
+        .priority-medium {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .priority-low {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        /* Buttons */
+        .view-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--lt-primary-light);
+            color: var(--lt-primary);
+            text-decoration: none;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            background-color: #ccfbf1;
+        }
+
+        .view-btn:hover {
+            background: var(--lt-primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border-radius: var(--lt-radius-sm);
+            border: 1px solid var(--lt-border);
+            background: var(--lt-surface);
+            color: var(--lt-text);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: #f8fafc;
+            border-color: var(--lt-primary);
+            transform: translateX(4px);
+            color: var(--lt-primary);
+        }
+
+        /* List Stats */
+        .category-stats,
+        .priority-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .category-stat-item,
+        .priority-stat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: var(--lt-radius-sm);
+            background: #f8fafc;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .category-stat-item:hover,
+        .priority-stat-item:hover {
+            transform: translateX(4px);
+            background: var(--lt-surface);
+            border-color: var(--lt-border);
+            box-shadow: var(--lt-shadow);
+        }
+
+        .category-stat-icon,
+        .priority-stat-icon {
+            font-size: 1.25rem;
+            margin-right: 16px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        /* Category specifics */
+        .category-stat-item {
+            border-left: 4px solid var(--lt-info);
+        }
+
+        .category-stat-icon {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .category-stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--lt-text);
+            line-height: 1;
+        }
+
+        .category-stat-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Priority List specific overrides */
+        .priority-stat-item.urgent {
+            border-left: 4px solid var(--lt-danger);
+        }
+
+        .priority-stat-item.urgent .priority-stat-icon {
+            background: var(--lt-danger-bg);
+            color: var(--lt-danger);
+        }
+
+        .priority-stat-item.high {
+            border-left: 4px solid var(--lt-warning);
+        }
+
+        .priority-stat-item.high .priority-stat-icon {
+            background: var(--lt-warning-bg);
+            color: var(--lt-warning);
+        }
+
+        .priority-stat-item.medium {
+            border-left: 4px solid var(--lt-info);
+        }
+
+        .priority-stat-item.medium .priority-stat-icon {
+            background: var(--lt-info-bg);
+            color: var(--lt-info);
+        }
+
+        .priority-stat-item.low {
+            border-left: 4px solid var(--lt-success);
+        }
+
+        .priority-stat-item.low .priority-stat-icon {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .priority-stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--lt-text);
+            line-height: 1;
+        }
+
+        .priority-stat-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+        }
+
+        .custom-circle-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .circle-marker {
+            width: 20px;
+            height: 20px;
+            background: #ef4444;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .circle-marker.status-pending {
+            background: #ef4444;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        .circle-marker.status-in-progress {
+            background: #2563eb;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .circle-marker.status-resolved {
+            background: #059669;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+        }
+
+        .circle-marker.status-escalated {
+            background: #f97316;
+            box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 2px 12px rgba(239, 68, 68, 0.5);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="header-title">
+                        <h1><i class="fas fa-shield-halved"></i> Tupi Admin</h1>
+                        <p class="mb-0">Ligtas Tupi Community Issue Monitoring System</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="header-actions">
+                        <div class="notification-wrapper">
+                            <button class="notification-btn" onclick="toggleNotifications()">
+                                <i class="fas fa-bell"></i>
+                                <span class="notification-badge" id="notificationCount">0</span>
+                            </button>
+
+                            <!-- Notifications Dropdown -->
+                            <div id="notificationsDropdown" class="notifications-dropdown">
+                                <div class="card shadow">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 text-white font-weight-bold"><i class="fas fa-bell me-2"></i> Notifications</h6>
+                                        <button class="btn btn-sm btn-light py-0 px-2 shadow-sm" onclick="markAllNotificationsRead()" style="font-size: 0.70rem; border-radius: 4px; font-weight: 600;">Mark All Read</button>
+                                    </div>
+                                    <div class="card-body p-0" id="notificationsList">
+                                        <div class="text-center p-4">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/admin/analytics" class="analytics-btn">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Analytics</span>
+                        </a>
+                        <a href="/admin/logout" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 px-lg-5">
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon total">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number">{{ total_reports }}</div>
+                    <div class="stat-label">Total Reports</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-number">{{ pending_reports }}</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon progress">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-number">{{ in_progress_reports }}</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon resolved">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-number">{{ resolved_reports }}</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon escalated">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-number">{{ escalated_reports }}</div>
+                    <div class="stat-label">Escalated</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="stat-card">
+                    <div class="stat-icon satisfaction">
+                        <i class="fas fa-smile"></i>
+                    </div>
+                    <div class="stat-number">{{ avg_satisfaction|default(0) }}%</div>
+                    <div class="stat-label">Satisfaction</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Content Area -->
+            <div class="col-lg-8">
+                <!-- Map -->
+                <div class="map-container">
+                    <h5><i class="fas fa-map-location-dot"></i> Incident Map</h5>
+                    
+                    <div id="adminMap"></div>
+                </div>
+
+                <!-- Recent Reports -->
+                <div class="recent-reports">
+                    <h5><i class="fas fa-list-check"></i> Recent Reports</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Tracking ID</th>
+                                    <th>Category</th>
+                                    <th>Barangay</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in recent_reports %}
+                                <tr>
+                                    <td>
+                                        <a href="/admin/report/{{ report.id }}" class="text-decoration-none fw-bold"
+                                            style="color: var(--lt-primary);">
+                                            {{ report.tracking_id }}
+                                        </a>
+                                    </td>
+                                    <td>{{ report.category }}</td>
+                                    <td>{{ report.barangay }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ report.status.lower().replace(' ', '-') }}">
+                                            {{ report.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="priority-badge priority-{{ report.priority.lower() }}">
+                                            {{ report.priority }}
+                                        </span>
+                                    </td>
+                                    <td><span class="text-muted" data-time-short="{{ report.created_at.isoformat() + 'Z' }}">{{ report.created_at.strftime('%m/%d %H:%M') }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/report/{{ report.id }}" class="view-btn">
+                                            <i class="fas fa-eye"></i>
+                                            <span>View</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Area -->
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    <div class="d-flex flex-column">
+                        <a href="/admin/reports" class="quick-action-btn">
+                            <i class="fas fa-folder-open text-primary"></i>
+                            <span>View All Reports</span>
+                        </a>
+                        <a href="/admin/reports?status=Pending" class="quick-action-btn">
+                            <i class="fas fa-clock text-secondary"></i>
+                            <span>Pending Reports <span class="badge bg-secondary ms-auto">{{ pending_reports
+                                    }}</span></span>
+                        </a>
+                        <a href="/admin/reports?status=In Progress" class="quick-action-btn">
+                            <i class="fas fa-spinner text-info"></i>
+                            <span>In Progress <span class="badge bg-info ms-auto">{{ in_progress_reports
+                                    }}</span></span>
+                        </a>
+                        <a href="/admin/reports?status=Escalated" class="quick-action-btn">
+                            <i class="fas fa-exclamation-triangle text-danger"></i>
+                            <span>Escalated <span class="badge bg-danger ms-auto">{{ escalated_reports }}</span></span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Category Distribution -->
+                <div class="category-chart">
+                    <h5><i class="fas fa-chart-pie"></i> Category Distribution</h5>
+                    <div class="row align-items-center mt-3">
+                        <div class="col-md-6 mb-4 mb-md-0" style="min-height: 200px; position: relative;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="category-stats">
+                                {% for category, count in category_stats.items() %}
+                                <div class="category-stat-item">
+                                    <div class="category-stat-icon">
+                                        {% if category == 'Flood' %}
+                                        <i class="fas fa-water"></i>
+                                        {% elif category == 'Accident' %}
+                                        <i class="fas fa-car-crash"></i>
+                                        {% elif category == 'Fire' %}
+                                        <i class="fas fa-fire"></i>
+                                        {% elif category == 'Medical' %}
+                                        <i class="fas fa-truck-medical"></i>
+                                        {% elif category == 'Crime' %}
+                                        <i class="fas fa-shield-halved"></i>
+                                        {% else %}
+                                        <i class="fas fa-circle-exclamation"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="category-stat-info">
+                                        <div class="category-stat-number">{{ count }}</div>
+                                        <div class="category-stat-label">{{ category }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Level Distribution -->
+                <div class="priority-chart">
+                    <h5><i class="fas fa-layer-group"></i> Priority Levels</h5>
+                    <div class="row align-items-center mt-3">
+                        <div class="col-md-6 mb-4 mb-md-0" style="min-height: 200px; position: relative;">
+                            <canvas id="priorityChart"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="priority-stats">
+                                <div class="priority-stat-item urgent">
+                                    <div class="priority-stat-icon">
+                                        <i class="fas fa-fire"></i>
+                                    </div>
+                                    <div class="priority-stat-info">
+                                        <div class="priority-stat-number">{{ urgent_count }}</div>
+                                        <div class="priority-stat-label">Urgent</div>
+                                    </div>
+                                </div>
+                                <div class="priority-stat-item high">
+                                    <div class="priority-stat-icon">
+                                        <i class="fas fa-circle-exclamation"></i>
+                                    </div>
+                                    <div class="priority-stat-info">
+                                        <div class="priority-stat-number">{{ high_count }}</div>
+                                        <div class="priority-stat-label">High</div>
+                                    </div>
+                                </div>
+                                <div class="priority-stat-item medium">
+                                    <div class="priority-stat-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="priority-stat-info">
+                                        <div class="priority-stat-number">{{ medium_count }}</div>
+                                        <div class="priority-stat-label">Medium</div>
+                                    </div>
+                                </div>
+                                <div class="priority-stat-item low">
+                                    <div class="priority-stat-icon">
+                                        <i class="fas fa-circle-check"></i>
+                                    </div>
+                                    <div class="priority-stat-info">
+                                        <div class="priority-stat-number">{{ low_count }}</div>
+                                        <div class="priority-stat-label">Low</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        let map;
+        let markers = [];
+        let municipalBoundaryLayer = null;
+
+        // Correct center of Tupi
+        const tupiCenter = [6.3333, 124.9500];  // 6° 20' North, 124° 57' East - Correct Tupi center
+
+        const tupiBounds = [[6.275, 124.815],
+        [6.418, 125.105]
+        ];
+
+        function initAdminMap() {
+            try {
+                // Simple map initialization first
+                map = L.map('adminMap').setView(tupiCenter, 13);
+
+                const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                });
+                
+                const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: ' Esri & Contributors'
+                });
+
+                streetLayer.addTo(map);
+
+                // Professional Leaflet Layer Control toggle
+                const baseMaps = {
+                    "Street View": streetLayer,
+                    "Satellite View": satelliteLayer
+                };
+                
+                L.control.layers(baseMaps, {}, {
+                    position: 'topright'
+                }).addTo(map);
+
+                // Add red boundary for Tupi municipal scope
+                loadTupiBoundary();
+
+
+                // Load reports
+                loadReportsOnMap();
+
+            } catch (error) {
+                console.error('Map initialization failed:', error);
+            }
+        }
+
+        // Initialize Category Chart
+        function initCategoryChart() {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+
+            // Get data from template variables
+            const categoryData = {
+                labels: [],
+                data: []
+            };
+
+            // Parse category stats from template
+            {% for category, count in category_stats.items() %}
+            categoryData.labels.push('{{ category }}');
+            categoryData.data.push({{ count }});
+        {% endfor %}
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: categoryData.labels,
+                datasets: [{
+                    data: categoryData.data,
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',   // Flood - Blue
+                        'rgba(239, 68, 68, 0.8)',    // Accident - Red
+                        'rgba(245, 158, 11, 0.8)',   // Fire - Orange
+                        'rgba(16, 185, 129, 0.8)',   // Medical - Teal
+                        'rgba(139, 92, 246, 0.8)',   // Crime - Purple
+                        'rgba(148, 163, 184, 0.8)'   // Other - Gray
+                    ],
+                    borderColor: [
+                        '#ffffff',
+                        '#ffffff',
+                        '#ffffff',
+                        '#ffffff',
+                        '#ffffff',
+                        '#ffffff'
+                    ],
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // Using custom legend aside
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+        }
+
+        // Initialize Priority Chart
+        function initPriorityChart() {
+            const ctx = document.getElementById('priorityChart').getContext('2d');
+
+            // Get data from template variables
+            const urgentCount = {{ urgent_count|default (0)
+        }};
+        const highCount = {{ high_count|default (0) }};
+        const mediumCount = {{ medium_count|default (0) }};
+        const lowCount = {{ low_count|default (0) }};
+
+        const priorityData = {
+            labels: ['Urgent', 'High', 'Medium', 'Low'],
+            datasets: [{
+                data: [urgentCount, highCount, mediumCount, lowCount],
+                backgroundColor: [
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(59, 130, 246, 0.8)',
+                    'rgba(16, 185, 129, 0.8)'
+                ],
+                borderColor: [
+                    '#ffffff',
+                    '#ffffff',
+                    '#ffffff',
+                    '#ffffff'
+                ],
+                borderWidth: 3
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: priorityData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // Using custom legend aside
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+        }
+
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            initCategoryChart();
+            initPriorityChart();
+            
+            // Format short dates
+            document.querySelectorAll('[data-time-short]').forEach(el => {
+                const timeAttr = el.getAttribute('data-time-short');
+                if (timeAttr) {
+                    const dt = new Date(timeAttr);
+                    if (!isNaN(dt)) {
+                        let localTimeStr = dt.toLocaleString('en-US', {
+                            month: '2-digit', day: '2-digit', 
+                            hour: '2-digit', minute: '2-digit', hour12: false
+                        });
+                        el.textContent = localTimeStr.replace(', ', ' ');
+                    }
+                }
+            });
+        });
+
+        function loadTupiBoundary() {
+            fetch('/static/js/tupi_boundary.geojson')
+                .then(r => r.json())
+                .then(data => {
+                    L.geoJSON(data, {
+                        style: {
+                            color: '#ef4444',
+                            weight: 4,
+                            opacity: 1,
+                            fillOpacity: 0.07,
+                            fillColor: '#ef4444'
+                        },
+                        interactive: false
+                    }).addTo(map);
+                    map.fitBounds(tupiBounds, { padding: [24, 24] });
+                })
+                .catch(function (err) {
+                    console.error('Error loading Tupi boundary:', err);
+                });
+        }
+
+        // Load reports inside boundary
+        async function loadReportsOnMap() {
+            try {
+                const response = await fetch('/api/reports');
+                const data = await response.json();
+
+                console.log('Total reports from API:', data.reports.length);
+                console.log('Reports data:', data.reports);
+
+                markers.forEach(m => map.removeLayer(m));
+                markers = [];
+
+                let validReports = 0;
+                let filteredReports = 0;
+
+                data.reports.forEach((report, index) => {
+                    if (report.latitude && report.longitude) {
+                        // Show all reports without any filtering
+                        validReports++;
+                        
+                        // Log first few reports for debugging
+                        if (index < 5) {
+                            console.log(`Report ${index + 1}: ID=${report.id}, Status=${report.status}, Lat=${report.latitude}, Lng=${report.longitude}`);
+                        }
+                        let statusClass = 'status-pending';
+                        if (report.status === 'In Progress') statusClass = 'status-in-progress';
+                        else if (report.status === 'Resolved') statusClass = 'status-resolved';
+                        else if (report.status === 'Escalated') statusClass = 'status-escalated';
+                            if (report.status === 'In Progress') statusClass = 'status-in-progress';
+                            else if (report.status === 'Resolved') statusClass = 'status-resolved';
+                            else if (report.status === 'Escalated') statusClass = 'status-escalated';
+
+                            const customIcon = L.divIcon({
+                                className: 'custom-circle-marker',
+                                html: `<div class="circle-marker ${statusClass}"></div>`,
+                                iconSize: [20, 20],
+                                iconAnchor: [10, 10]
+                            });
+
+                            const marker = L.marker([report.latitude, report.longitude], {
+                                icon: customIcon,
+                                interactive: false
+                            }).addTo(map);
+
+                            markers.push(marker);
+                        } else {
+                        filteredReports++;
+                        console.log(`Report without coordinates: ID=${report.id}, Status=${report.status}`);
+                    }
+                });
+
+                console.log('Valid reports (within bounds):', validReports);
+                console.log('Filtered reports (outside bounds):', filteredReports);
+                console.log('Total markers created:', markers.length);
+
+            } catch (error) {
+                console.error("Error loading reports:", error);
+            }
+        }
+
+        // Boundary filter (actual Tupi municipal boundaries)
+        function isWithinTupi(lat, lng) {
+            return (
+                lat >= 6.275 && lat <= 6.418 &&  // Actual Tupi latitude bounds
+                lng >= 124.815 && lng <= 125.105
+            );
+        }
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', function () {
+            initAdminMap();
+            loadNotifications();
+            setInterval(loadNotifications, 30000);
+        });
+
+        // =========================
+        // 🔔 NOTIFICATIONS
+        // =========================
+        
+        async function handleNotificationClick(notifId, reportId, notificationType) {
+            try {
+                // Explicitly tell the server this specific notification was seen
+                await fetch(`/admin/api/mark-notification-read/${notifId}`, {
+                    method: 'POST'
+                });
+            } catch (err) {
+                console.error("Failed to mark read:", err);
+            }
+            // Navigate to report with feedback hash for feedback notifications
+            if (reportId) {
+                if (notificationType === 'feedback') {
+                    window.location.href = `/admin/report/${reportId}#feedback`;
+                } else {
+                    window.location.href = `/admin/report/${reportId}`;
+                }
+            } else {
+                // Refresh dropdown if no report attached
+                loadNotifications();
+            }
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                // Pre-emptively hide the badge
+                const badge = document.getElementById('notificationCount');
+                badge.style.display = 'none';
+                badge.textContent = '0';
+                
+                await fetch('/admin/api/mark-all-notifications-read', { method: 'POST' });
+                // Reload list to update styling
+                loadNotifications();
+            } catch (err) {
+                console.error("Failed to mark all read:", err);
+            }
+        }
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationsDropdown');
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+
+            if (dropdown.style.display === 'block') {
+                loadNotifications();
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/admin/api/notifications');
+                const data = await response.json();
+
+                const badge = document.getElementById('notificationCount');
+                if (data.unread_count > 0) {
+                    badge.textContent = data.unread_count;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+
+                const list = document.getElementById('notificationsList');
+
+                if (data.notifications.length === 0) {
+                    list.innerHTML = '<div class="text-center p-4 text-muted">No new notifications</div>';
+                } else {
+                    list.innerHTML = data.notifications.map(n => {
+                        // Get appropriate icon and color based on notification type
+                        let icon = '';
+                        let borderColor = '#10b981';
+                        let bgColor = '#ecfdf5';
+                        
+                        switch(n.type) {
+                            case 'new_report':
+                                icon = '<i class="fas fa-plus-circle text-info me-2"></i>';
+                                break;
+                            case 'status_update':
+                                icon = '<i class="fas fa-sync text-warning me-2"></i>';
+                                break;
+                            case 'new_message':
+                                icon = '<i class="fas fa-envelope text-primary me-2"></i>';
+                                break;
+                            case 'escalation':
+                                icon = '<i class="fas fa-exclamation-triangle text-danger me-2"></i>';
+                                borderColor = '#ef4444';
+                                bgColor = '#fef2f2';
+                                break;
+                            case 'feedback':
+                                icon = '<i class="fas fa-star text-warning me-2"></i>';
+                                borderColor = '#f59e0b';
+                                bgColor = '#fffbeb';
+                                break;
+                            default:
+                                icon = '<i class="fas fa-bell text-secondary me-2"></i>';
+                        }
+                        
+                        return '<div class="p-3 border-bottom position-relative" style="cursor: pointer; transition: all 0.2s ease; background-color: ' + (n.is_read ? '#ffffff' : bgColor) + '; border-left: ' + (n.is_read ? '4px solid transparent' : '4px solid ' + borderColor) + ';" onclick="handleNotificationClick(' + n.id + ', ' + n.report_id + ', \'' + n.type + '\')">' +
+                            '<strong style="color: ' + (n.is_read ? '#64748b' : 'var(--lt-text)') + ';">' + icon + n.title + '</strong>' +
+                            (!n.is_read ? '<span class="badge bg-success float-end rounded-pill shadow-sm" style="font-size: 0.65rem;">New</span>' : '') +
+                            '<br>' +
+                            '<small class="' + (n.is_read ? 'text-muted' : 'text-dark fw-medium') + '">' + n.message + '</small>' +
+                            '<br>' +
+                            '<small class="text-muted" style="font-size: 0.70rem;">' + n.created_at + '</small>' +
+                        '</div>';
+                }).join('');
+                }
+
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+
+</html>

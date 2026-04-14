@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ligtas Tupi - Community Issue Monitoring System</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Modernized Color Palette */
+            --lt-primary: #0d9488;
+            --lt-primary-dark: #0f766e;
+            --lt-primary-light: #ccfbf1;
+            --lt-secondary: #64748b;
+            --lt-success: #10b981;
+            --lt-success-bg: #d1fae5;
+            --lt-warning: #f59e0b;
+            --lt-warning-bg: #fef3c7;
+            --lt-danger: #ef4444;
+            --lt-danger-bg: #fee2e2;
+            --lt-info: #3b82f6;
+            --lt-info-bg: #dbeafe;
+
+            --lt-bg: #f4f6f8;
+            --lt-surface: #ffffff;
+            --lt-border: #e2e8f0;
+            --lt-text: #0f172a;
+            --lt-text-muted: #64748b;
+            --lt-accent: #0d9488;
+            --lt-accent-hover: #0f766e;
+            --lt-accent-soft: rgba(13, 148, 136, 0.15);
+
+            --lt-radius-lg: 24px;
+            --lt-radius: 16px;
+            --lt-radius-sm: 12px;
+
+            --lt-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --lt-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --lt-shadow-lg: 0 20px 40px -8px rgba(0, 0, 0, 0.15);
+        }
+
+        body.lt-citizen {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, sans-serif;
+            font-size: 15px;
+            color: var(--lt-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .lt-app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            min-height: 0;
+        }
+
+        /* Full-width top bar (LIGTAS-style) */
+        .lt-header {
+            flex-shrink: 0;
+            z-index: 1100;
+            background: var(--lt-surface);
+            border-bottom: 1px solid var(--lt-border);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+        }
+
+        .lt-header-inner {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .lt-header-row {
+            row-gap: 0.5rem;
+        }
+
+        .lt-brand-lock {
+            min-width: 0;
+        }
+
+        .lt-logo-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #be123c, #e11d48);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .lt-logo-text {
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+            color: #0f172a;
+        }
+
+        .lt-logo-accent {
+            color: #be123c;
+        }
+
+        .lt-logo-sub {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 2px;
+        }
+
+        .lt-stat-group {
+            padding: 0 0.25rem;
+            border-left: 1px solid var(--lt-border);
+            border-right: 1px solid var(--lt-border);
+        }
+
+        .lt-stat {
+            text-align: center;
+            min-width: 3.25rem;
+        }
+
+        .lt-stat-label {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--lt-text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.15rem;
+        }
+
+        .lt-stat-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .lt-stat-val.lt-stat-total {
+            color: #0f172a;
+        }
+
+        .lt-stat-val.lt-stat-pending {
+            color: #be123c;
+        }
+
+        .lt-stat-val.lt-stat-progress {
+            color: #2563eb;
+        }
+
+        .lt-stat-val.lt-stat-resolved {
+            color: #059669;
+        }
+
+        .lt-stat-val.lt-stat-escalated {
+            color: #ea580c;
+        }
+
+        .lt-stat-pulse {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #be123c;
+            margin-left: 2px;
+            vertical-align: middle;
+            animation: lt-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes lt-pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(0.85);
+            }
+        }
+
+        .lt-weather {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.65rem;
+            background: #f1f5f9;
+            border: 1px solid var(--lt-border);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .lt-weather i {
+            color: #f59e0b;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.4rem 0.75rem;
+            border: 1px solid var(--lt-border);
+            background: #fff;
+            color: #64748b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .filter-btn:hover {
+            background: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        .filter-btn.active {
+            background: #1e293b;
+            color: #fff;
+            border-color: #1e293b;
+        }
+
+        .lt-clock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.65rem;
+            background: #f8fafc;
+            border: 1px solid var(--lt-border);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #475569;
+        }
+
+        .lt-clock-pill i {
+            color: #94a3b8;
+        }
+
+        .lt-actions {
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .btn-report {
+            background: #be123c;
+            color: #fff;
+            border-color: #be123c;
+            box-shadow: 0 2px 8px rgba(190, 18, 60, 0.35);
+        }
+
+        .btn-report:hover {
+            background: #9f1237;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(190, 18, 60, 0.4);
+        }
+
+        .btn-track {
+            background: #fff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-track:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .btn-admin {
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-admin:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
+        .lt-map-main {
+            flex: 1 1 auto;
+            position: relative;
+            background: #e2e8f0;
+            display: flex;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+            width: 100%;
+        }
+
+        .lt-footer {
+            flex-shrink: 0;
+            background: var(--lt-surface);
+            border-top: 1px solid var(--lt-border);
+            font-size: 0.75rem;
+            color: var(--lt-text-muted);
+            z-index: 1000;
+        }
+
+        .lt-footer a {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .lt-footer a:hover {
+            color: #be123c;
+        }
+
+        /* -------------------------------------
+           REFINED MODALS UI (Report & Track)
+           ------------------------------------- */
+        .lt-modal .modal-content {
+            border-radius: var(--lt-radius-lg);
+            border: none;
+            box-shadow: var(--lt-shadow-lg);
+            overflow: hidden;
+            max-height: 90vh;
+            margin: 1rem auto;
+            background: var(--lt-bg);
+        }
+
+        .lt-modal .modal-header {
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            color: white;
+            border: none;
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .lt-modal .modal-title {
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+        }
+
+        .lt-modal .modal-body {
+            padding: 2rem;
+            background: var(--lt-bg);
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .lt-modal .modal-footer {
+            background: var(--lt-surface);
+            border-top: 1px solid var(--lt-border);
+            padding: 1.25rem 2rem;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .lt-form-section {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--lt-shadow-sm);
+        }
+
+        .lt-form-section:hover {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        .lt-form-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .lt-modal .form-label {
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: var(--lt-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-modal .form-label i {
+            color: var(--lt-primary);
+            background: var(--lt-primary-light);
+            padding: 0.4rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lt-modal .form-control,
+        .lt-modal .form-select {
+            border-radius: var(--lt-radius-sm);
+            border: 1px solid var(--lt-border);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--lt-text);
+            transition: all 0.2s ease;
+            background: var(--lt-bg);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        .lt-modal .form-control:focus,
+        .lt-modal .form-select:focus {
+            border-color: var(--lt-primary);
+            box-shadow: 0 0 0 4px var(--lt-accent-soft);
+            outline: none;
+            background: var(--lt-surface);
+        }
+
+        /* Specifically styling select dropdowns natively */
+        .lt-modal select.form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.25rem center;
+            background-size: 1rem;
+            padding-right: 3rem;
+        }
+
+        .lt-modal .form-text small {
+            line-height: 1.6;
+        }
+
+        /* Modern AI Priority Hint Box */
+        .priority-hints {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--lt-radius-sm);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .priority-hints strong {
+            color: var(--lt-text);
+            font-weight: 700;
+        }
+
+        .priority-hints .hint-title {
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: var(--lt-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .priority-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #475569;
+            background: var(--lt-surface);
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid var(--lt-border);
+            box-shadow: var(--lt-shadow-sm);
+        }
+
+        #reportMap {
+            height: 280px;
+            border-radius: var(--lt-radius-sm);
+            border: 1px solid var(--lt-border);
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 0.5rem;
+            /* Ensure Leaflet tiles render correctly inside Bootstrap modal */
+            position: relative;
+            z-index: 0;
+        }
+
+        /* Fix Leaflet tile layer z-index inside Bootstrap modal */
+        #reportMap .leaflet-tile-pane { z-index: 2 !important; }
+        #reportMap .leaflet-overlay-pane { z-index: 4 !important; }
+        #reportMap .leaflet-shadow-pane { z-index: 5 !important; }
+        #reportMap .leaflet-marker-pane { z-index: 6 !important; }
+        #reportMap .leaflet-tooltip-pane { z-index: 650 !important; }
+        #reportMap .leaflet-popup-pane { z-index: 700 !important; }
+        #reportMap .leaflet-map-pane canvas,
+        #reportMap .leaflet-map-pane svg { position: absolute; }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem 1.25rem;
+            background: var(--lt-surface);
+            border-radius: var(--lt-radius);
+            border: 1px dashed var(--lt-border);
+            margin-top: 1.5rem;
+        }
+
+        .lt-modal .spinner-border {
+            width: 2.5rem;
+            height: 2.5rem;
+            color: var(--lt-accent);
+        }
+
+        .lt-modal .btn-primary {
+            background: var(--lt-primary);
+            border: none;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-modal .btn-primary:hover {
+            background: var(--lt-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+
+        .lt-modal .btn-secondary {
+            background: var(--lt-bg);
+            color: var(--lt-secondary);
+            border: 1px solid var(--lt-border);
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .lt-modal .btn-secondary:hover {
+            background: #e2e8f0;
+            color: var(--lt-text);
+        }
+
+        .custom-marker {
+            background: white;
+            border: 3px solid var(--lt-accent);
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+        }
+
+        .custom-circle-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .custom-incident-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .circle-marker {
+            width: 32px;
+            height: 32px;
+            background: #ef4444;
+            border: 4px solid white;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+        
+        .circle-marker::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .circle-marker.status-pending {
+            background: #ef4444;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .circle-marker.status-in-progress {
+            background: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .circle-marker.status-resolved {
+            background: #059669;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+        }
+
+        .circle-marker.status-escalated {
+            background: #f97316;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 2px 12px rgba(239, 68, 68, 0.5);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+            }
+        }
+
+        .barangay-tooltip {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--lt-primary);
+            border-radius: 4px;
+            font-weight: 700;
+            color: var(--lt-primary-dark);
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Legend Styles */
+        .info.legend {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ccc;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            min-width: 140px;
+        }
+
+        .info.legend h4 {
+            margin: 0 0 8px 0;
+            padding: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .legend-item span {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+        }
+
+        .map-toggle-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .map-toggle-btn {
+            background: white;
+            border: 2px solid #0d9488;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0d9488;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-width: 80px;
+        }
+
+        .map-toggle-btn:hover {
+            background: #f0fdfa;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .map-toggle-btn.active {
+            background: #0d9488;
+            color: white;
+        }
+
+        .map-toggle-btn i {
+            margin-right: 4px;
+        }
+
+        .lt-tabs .btn-group {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .lt-tabs .btn-outline-primary {
+            border-color: #0d9488;
+            color: #0d9488;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .lt-tabs .btn-outline-primary:hover {
+            background: #f0fdfa;
+            border-color: #0f766e;
+            color: #0f766e;
+        }
+
+        .lt-tabs .btn-outline-primary.active {
+            background: #0d9488;
+            border-color: #0d9488;
+            color: white;
+        }
+
+        /* Reports Results Modal Styling */
+        .reports-results {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0fdfa 0%, #e6fffa 100%);
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .results-icon {
+            width: 48px;
+            height: 48px;
+            background: #0d9488;
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .results-info {
+            flex: 1;
+        }
+
+        .results-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .results-subtitle {
+            margin: 4px 0 0 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .reports-grid {
+            padding: 20px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .report-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            animation: slideInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .report-card:hover {
+            border-color: #0d9488;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .report-id {
+            flex: 1;
+        }
+
+        .id-badge {
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-right: 8px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-pending {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .status-in-progress {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .status-resolved {
+            background: #f0fdf4;
+            color: #059669;
+        }
+
+        .status-escalated {
+            background: #fff7ed;
+            color: #f97316;
+        }
+
+        .report-date {
+            color: #64748b;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .report-body {
+            margin-bottom: 16px;
+        }
+
+        .report-category {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #0d9488;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .report-description p {
+            margin: 0 0 8px 0;
+            color: #475569;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .report-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-action.btn-primary {
+            background: #0d9488;
+            color: white;
+            border-color: #0d9488;
+        }
+
+        .btn-action.btn-primary:hover {
+            background: #0f766e;
+            border-color: #0f766e;
+            transform: translateY(-1px);
+        }
+
+        .btn-action.btn-outline {
+            background: white;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+
+        .btn-action.btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #475569;
+        }
+
+        .results-footer {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .results-tip {
+            margin: 0;
+            color: #64748b;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 5.5rem;
+            right: 1rem;
+            z-index: 2000;
+            max-width: min(100vw - 2rem, 380px);
+        }
+
+        .toast-container .toast {
+            border-radius: var(--lt-radius-sm);
+            box-shadow: var(--lt-shadow-lg);
+        }
+
+        @media (max-width: 1199.98px) {
+            .lt-stat-group {
+                border-left: none;
+                border-right: none;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .lt-header-row {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
+
+            .lt-brand-lock {
+                width: 100%;
+            }
+
+            .lt-stat-group {
+                justify-content: space-around;
+                flex-wrap: wrap;
+                gap: 0.5rem !important;
+            }
+
+            .lt-stat {
+                min-width: 2.75rem;
+            }
+
+            .lt-weather {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .filter-buttons {
+                justify-content: flex-start;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 0.25rem;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+                width: 100%;
+            }
+
+            .filter-btn {
+                flex-shrink: 0;
+            }
+
+            .lt-actions {
+                width: 100%;
+                justify-content: stretch;
+                margin-left: 0 !important;
+            }
+
+            .lt-actions .action-btn {
+                flex: 1;
+                min-width: 0;
+            }
+
+            #reportMap {
+                height: 220px;
+            }
+
+            .toast-container {
+                top: 0.75rem;
+                left: 0.75rem;
+                right: 0.75rem;
+                max-width: none;
+            }
+
+            .map-controls {
+                top: 5px;
+                right: 5px;
+            }
+
+            .map-toggle-btn {
+                padding: 6px 8px;
+                font-size: 0.7rem;
+                min-width: 70px;
+            }
+
+            .map-toggle-buttons {
+                flex-direction: row;
+                gap: 3px;
+            }
+
+            .lt-modal .modal-content {
+                margin: 0.5rem;
+                max-height: calc(100vh - 1rem);
+            }
+
+            .lt-modal .modal-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="lt-citizen">
+    <div class="lt-app">
+        <header class="lt-header" role="banner">
+            <div class="lt-header-inner">
+                <div class="lt-header-row d-flex align-items-center flex-wrap py-2 px-3 px-lg-4 gap-2 gap-lg-3">
+                    <div class="lt-brand-lock d-flex align-items-center gap-2 me-lg-3">
+                        <div class="lt-logo-mark" aria-hidden="true">
+                            <i class="fas fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <div class="lt-logo-text">LIGTAS <span class="lt-logo-accent">TUPI</span></div>
+                            <div class="lt-logo-sub text-muted">Community issue monitoring</div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="lt-stat-group d-flex align-items-stretch gap-3 gap-lg-4 flex-grow-1 flex-lg-grow-0 justify-content-lg-center">
+                        <div class="lt-stat">
+                            <span class="lt-stat-label">Total</span>
+                            <span class="lt-stat-val lt-stat-total" id="totalReports">0</span>
+                        </div>
+                        <div class="lt-stat">
+                            <span class="lt-stat-label">Pending<span class="lt-stat-pulse"
+                                    aria-hidden="true"></span></span>
+                            <span class="lt-stat-val lt-stat-pending" id="pendingReports">0</span>
+                        </div>
+                        <div class="lt-stat">
+                            <span class="lt-stat-label">In progress</span>
+                            <span class="lt-stat-val lt-stat-progress" id="progressReports">0</span>
+                        </div>
+                        <div class="lt-stat">
+                            <span class="lt-stat-label">Resolved</span>
+                            <span class="lt-stat-val lt-stat-resolved" id="resolvedReports">0</span>
+                        </div>
+                        <div class="lt-stat">
+                            <span class="lt-stat-label">Escalated</span>
+                            <span class="lt-stat-val lt-stat-escalated" id="escalatedReports">0</span>
+                        </div>
+                    </div>
+
+                    <div class="lt-weather" id="ltWeather" title="Weather near Tupi">
+                        <i class="fas fa-cloud-sun" aria-hidden="true" id="ltWeatherIcon"></i>
+                        <span id="ltWeatherText">—</span>
+                    </div>
+
+                    <div class="filter-buttons flex-grow-1 flex-lg-grow-0 justify-content-lg-center">
+                        <button type="button" class="filter-btn active" data-status="all">All</button>
+                        <button type="button" class="filter-btn" data-status="Pending">Pending</button>
+                        <button type="button" class="filter-btn" data-status="In Progress">In progress</button>
+                        <button type="button" class="filter-btn" data-status="Resolved">Resolved</button>
+                        <button type="button" class="filter-btn" data-status="Escalated">Escalated</button>
+                    </div>
+
+                    <div class="lt-clock-pill" aria-live="polite">
+                        <i class="far fa-clock" aria-hidden="true"></i>
+                        <span id="ltClock">—:—</span>
+                    </div>
+
+                    <div class="lt-actions d-flex gap-2 ms-lg-auto flex-wrap justify-content-lg-end">
+                        <button type="button" class="action-btn btn-report" data-bs-toggle="modal"
+                            data-bs-target="#reportModal">
+                            <i class="fas fa-plus-circle"></i> Report incident
+                        </button>
+                        <button type="button" class="action-btn btn-track" data-bs-toggle="modal"
+                            data-bs-target="#trackModal">
+                            <i class="fas fa-search"></i> Check status
+                        </button>
+                        <a href="/admin/login" class="action-btn btn-admin">
+                            <i class="fas fa-user-shield"></i> Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+
+        <div id="map" aria-label="Tupi incident map"></div>
+        </main>
+
+        <footer class="lt-footer">
+            <div
+                class="container-fluid px-3 px-lg-4 py-2 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <span>LIGTAS Tupi © <span id="ltYear"></span> <span class="d-none d-sm-inline">All rights
+                        reserved.</span></span>
+                <nav class="d-flex flex-wrap gap-3 justify-content-center" aria-label="Footer">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Contact Support</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Report Incident Modal -->
+    <div class="modal fade lt-modal" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reportModalLabel">
+                        <i class="fas fa-shield-halved me-3 fs-4 text-white"></i>
+                        Report an Incident
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="reportForm">
+                        <div class="lt-form-section position-relative">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label for="barangay" class="form-label mb-0">
+                                    <i><i class="fas fa-map-location-dot"></i></i> Pin Location on Map
+                                </label>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary active" id="reportStreetBtn"
+                                        onclick="toggleReportMapView('street')">Street</button>
+                                    <button type="button" class="btn btn-outline-primary" id="reportSatelliteBtn"
+                                        onclick="toggleReportMapView('satellite')">Satellite</button>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mb-3" role="alert">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Click on the map below</strong> to pinpoint the exact location of your incident. 
+                                The map will show you nearby incidents and help you select the precise location.
+                            </div>
+                            <div id="reportMap"
+                                style="height: 400px; border-radius: 12px; border: 2px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); background: #f8fafc;">
+                                <div class="text-center p-3" id="mapLoadingIndicator" style="display: none;">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading map...</span>
+                                    </div>
+                                    <p class="mb-0 mt-2 small text-muted">Initializing incident map...</p>
+                                </div>
+                            </div>
+                            <input type="hidden" id="latitude" name="latitude" required>
+                            <input type="hidden" id="longitude" name="longitude" required>
+                        </div>
+
+                        <div class="lt-form-section">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="barangay" class="form-label">
+                                        <i><i class="fas fa-city"></i></i> Barangay
+                                    </label>
+                                    <input type="text" class="form-control" id="barangay" name="barangay" required
+                                        placeholder="To auto-fill, pin on map">
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="street" class="form-label">
+                                        <i><i class="fas fa-road"></i></i> Purok / Street
+                                    </label>
+                                    <input type="text" class="form-control" id="street" name="street" required
+                                        placeholder="To auto-fill, pin on map">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lt-form-section">
+                            <label for="description" class="form-label">
+                                <i><i class="fas fa-align-left"></i></i> Incident Details
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required
+                                placeholder="Describe what happened clearly so our responders can act immediately..."></textarea>
+
+                            <div class="priority-hints">
+                                <div class="hint-title">
+                                    <i class="fas fa-robot"></i> AI Priority Keywords
+                                </div>
+                                <div class="priority-row">
+                                    <span class="priority-badge">🚨 <strong>Urgent:</strong> fire, sunog, explosion,
+                                        collapsed, evacuation, injury, danger, hazard</span>
+                                    <span class="priority-badge">🔥 <strong>High:</strong> flood, bagyo, storm,
+                                        landslide, crime, accident, sewage, leak</span>
+                                    <span class="priority-badge">⚠️ <strong>Medium:</strong> garbage, basura, pothole,
+                                        streetlight, drain, canal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lt-form-section">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="citizenName">
+                                        <i><i class="fas fa-user"></i></i> Your Name
+                                    </label>
+                                    <input type="text" class="form-control" id="citizenName" name="citizen_name"
+                                        placeholder="John Doe" required>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="citizenEmail">
+                                        <i><i class="fas fa-envelope"></i></i> Your Email
+                                    </label>
+                                    <input type="email" class="form-control" id="citizenEmail" name="citizen_email"
+                                        placeholder="john@example.com" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lt-form-section">
+                            <label class="form-label" for="image">
+                                <i><i class="fas fa-camera"></i></i> Photo Evidence <span
+                                    class="text-muted fw-normal ms-1">(Optional)</span>
+                            </label>
+                            <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            <small class="text-muted d-block mt-2"><i class="fas fa-info-circle me-1"></i> Attach a
+                                photo to help responders assess the situation. Max file size: 16MB.</small>
+                        </div>
+
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h6 class="mt-3 mb-1 fw-bold text-dark">Processing Report...</h6>
+                            <p class="mb-0 small text-muted">Our AI is analyzing the details and prioritizing the
+                                incident.</p>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="reportForm" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Track Issue Modal -->
+    <div class="modal fade lt-modal" id="trackModal" tabindex="-1" aria-labelledby="trackModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="trackModalLabel">
+                        <i class="fas fa-search me-3 fs-4 text-white"></i>
+                        Track Report Status
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="lt-tabs mb-4">
+                        <div class="btn-group w-100" role="tablist">
+                            <button type="button" class="btn btn-outline-primary active" id="trackByIdTab"
+                                data-bs-toggle="tab" data-bs-target="#trackById" role="tab">
+                                <i class="fas fa-hashtag me-1"></i> Track by ID
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" id="trackByEmailTab"
+                                data-bs-toggle="tab" data-bs-target="#trackByEmail" role="tab">
+                                <i class="fas fa-envelope me-1"></i> Find by Email
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="trackById" role="tabpanel">
+                            <form id="trackForm" method="post" action="/track">
+                                <div class="lt-form-section mb-0">
+                                    <label class="form-label" for="trackTrackingId">
+                                        <i><i class="fas fa-key"></i></i> Tracking ID
+                                    </label>
+                                    <input type="text" class="form-control" id="trackTrackingId" name="tracking_id"
+                                        required placeholder="e.g., TUPI-20240322-A1B2" autocomplete="off">
+                                    <small class="text-muted d-block mt-3">
+                                        <i class="fas fa-info-circle me-1"></i> Use the exact Tracking ID provided when
+                                        you submitted the report.
+                                    </small>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="trackByEmail" role="tabpanel">
+                            <form id="findTrackingForm">
+                                <div class="lt-form-section mb-0">
+                                    <label class="form-label" for="findEmail">
+                                        <i><i class="fas fa-at"></i></i> Registered Email
+                                    </label>
+                                    <input type="email" class="form-control" id="findEmail" name="email" required
+                                        placeholder="your.email@example.com" autocomplete="email">
+                                    <small class="text-muted d-block mt-3">
+                                        <i class="fas fa-info-circle me-1"></i> We'll find all reports associated with
+                                        this email address.
+                                    </small>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="trackForm" class="btn btn-primary" id="trackByIdBtn">
+                        <i class="fas fa-search"></i> Track Incident
+                    </button>
+                    <button type="submit" form="findTrackingForm" class="btn btn-primary d-none" id="findTrackingBtn">
+                        <i class="fas fa-search"></i> Find Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="/static/js/gis-utils.js"></script>
+
+    <script>
+        const gis = new GISUtils();
+
+        let map;
+        let reportMap;
+        let markers = [];
+        let currentMarker = null;
+        let reportMapMarker = null;
+        let reportMapMarkers = [];
+
+        const tupiCenter = [6.3333, 124.9500];
+
+        // Same visual recipe as LIGTAS Valencia (ligtas.xb1ns.com): GeoJSON + color #ef4444, weight 3, light fill
+        const customMarker = L.divIcon({
+            className: 'custom-circle-marker',
+            html: '<div class="circle-marker"></div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16]
+        });
+
+        const municipalLineStyle = {
+            color: '#ef4444',
+            weight: 4,
+            opacity: 1,
+            fillColor: '#ef4444',
+            fillOpacity: 0.07
+        };
+
+        function toggleMapView(viewType) {
+            try {
+                const streetBtn = document.getElementById('streetViewBtn');
+                const satelliteBtn = document.getElementById('satelliteViewBtn');
+
+                if (viewType === 'satellite') {
+                    // Switch to satellite view
+                    if (map.streetLayer) map.removeLayer(map.streetLayer);
+                    if (map.satelliteLayer) map.satelliteLayer.addTo(map);
+
+                    streetBtn.classList.remove('active');
+                    satelliteBtn.classList.add('active');
+                } else {
+                    // Switch to street view
+                    if (map.satelliteLayer) map.removeLayer(map.satelliteLayer);
+                    if (map.streetLayer) map.streetLayer.addTo(map);
+
+                    satelliteBtn.classList.remove('active');
+                    streetBtn.classList.add('active');
+                }
+
+                console.log(`Map view switched to: ${viewType}`);
+            } catch (error) {
+                console.error('Error toggling map view:', error);
+            }
+        }
+
+        function toggleReportMapView(viewType) {
+            try {
+                const streetBtn = document.getElementById('reportStreetBtn');
+                const satelliteBtn = document.getElementById('reportSatelliteBtn');
+
+                if (viewType === 'satellite') {
+                    if (reportMap.streetLayer) reportMap.removeLayer(reportMap.streetLayer);
+                    if (reportMap.satelliteLayer) reportMap.satelliteLayer.addTo(reportMap);
+
+                    streetBtn.classList.remove('active');
+                    satelliteBtn.classList.add('active');
+                } else {
+                    if (reportMap.satelliteLayer) reportMap.removeLayer(reportMap.satelliteLayer);
+                    if (reportMap.streetLayer) reportMap.streetLayer.addTo(reportMap);
+
+                    satelliteBtn.classList.remove('active');
+                    streetBtn.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error toggling report map view:', error);
+            }
+        }
+
+        function zoomToMarker(lat, lng, zoomLevel = 18) {
+            try {
+                map.setView([lat, lng], zoomLevel);
+                console.log(`Zoomed to location: ${lat}, ${lng}`);
+            } catch (error) {
+                console.error('Error zooming to marker:', error);
+            }
+        }
+
+        // Handle tab switching in track modal
+        document.addEventListener('DOMContentLoaded', function () {
+            const trackByIdTab = document.getElementById('trackByIdTab');
+            const trackByEmailTab = document.getElementById('trackByEmailTab');
+            const trackByIdBtn = document.getElementById('trackByIdBtn');
+            const findTrackingBtn = document.getElementById('findTrackingBtn');
+
+            if (trackByIdTab && trackByEmailTab && trackByIdBtn && findTrackingBtn) {
+                trackByIdTab.addEventListener('shown.bs.tab', function () {
+                    trackByIdBtn.classList.remove('d-none');
+                    findTrackingBtn.classList.add('d-none');
+                });
+
+                trackByEmailTab.addEventListener('shown.bs.tab', function () {
+                    trackByIdBtn.classList.add('d-none');
+                    findTrackingBtn.classList.remove('d-none');
+                });
+            }
+
+            // Handle find tracking by email form
+            const findTrackingForm = document.getElementById('findTrackingForm');
+            if (findTrackingForm) {
+                findTrackingForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const email = document.getElementById('findEmail').value;
+                    findReportsByEmail(email);
+                });
+            }
+        });
+
+        function findReportsByEmail(email) {
+            try {
+                showToast('Searching for reports...', 'info');
+                console.log(`Searching for reports with email: ${email}`);
+
+                fetch(`/api/reports/by_email?email=${encodeURIComponent(email)}`)
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        console.log('Response headers:', response.headers);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Response data:', data);
+                        if (data.reports && data.reports.length > 0) {
+                            showReportsList(data.reports, email);
+                        } else {
+                            showToast('No reports found for this email address', 'warning');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error finding reports:', error);
+                        console.error('Error details:', error.message);
+                        showToast('Error searching for reports. Please try again.', 'error');
+                    });
+            } catch (error) {
+                console.error('Error in findReportsByEmail:', error);
+                showToast('Error searching for reports', 'error');
+            }
+        }
+
+        function showReportsList(reports, email) {
+            try {
+                let reportsHtml = `
+                    <div class="reports-results">
+                        <div class="results-header">
+                            <div class="results-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="results-info">
+                                <h5 class="results-title">Reports Found</h5>
+                                <p class="results-subtitle">${reports.length} report(s) for ${email}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="reports-grid">
+                `;
+
+                reports.forEach((report, index) => {
+                    const statusColor = getStatusColor(report.status);
+                    const createdDate = new Date(report.created_at).toLocaleDateString();
+                    const statusIcon = getStatusIcon(report.status);
+
+                    reportsHtml += `
+                        <div class="report-card" style="animation-delay: ${index * 0.1}s">
+                            <div class="report-header">
+                                <div class="report-id">
+                                    <span class="id-badge">${report.tracking_id}</span>
+                                    <span class="status-badge status-${report.status.toLowerCase().replace(' ', '-')}">
+                                        <i class="fas ${statusIcon}"></i> ${report.status}
+                                    </span>
+                                </div>
+                                <div class="report-date">
+                                    <i class="far fa-calendar"></i> ${createdDate}
+                                </div>
+                            </div>
+                            
+                            <div class="report-body">
+                                <div class="report-category">
+                                    <i class="fas ${getCategoryIcon(report.category)}"></i>
+                                    <span>${report.category}</span>
+                                </div>
+                                
+                                <div class="report-description">
+                                    <p>${report.description.substring(0, 120)}${report.description.length > 120 ? '...' : ''}</p>
+                                </div>
+                                
+                                <div class="report-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>${report.barangay || 'Unknown location'}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="report-actions">
+                                <button class="btn-action btn-primary" onclick="viewReport('${report.tracking_id}')">
+                                    <i class="fas fa-eye"></i>
+                                    <span>View Details</span>
+                                </button>
+                                <button class="btn-action btn-outline" onclick="copyTrackingId('${report.tracking_id}')">
+                                    <i class="fas fa-copy"></i>
+                                    <span>Copy ID</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                reportsHtml += `
+                        </div>
+                        
+                        <div class="results-footer">
+                            <p class="results-tip">
+                                <i class="fas fa-lightbulb"></i>
+                                Tip: Save your tracking ID for faster access next time
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                // Show results in a modal
+                showModal('Your Reports', reportsHtml);
+
+            } catch (error) {
+                console.error('Error showing reports list:', error);
+                showToast('Error displaying reports', 'error');
+            }
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'Pending': 'fa-clock',
+                'In Progress': 'fa-spinner',
+                'Resolved': 'fa-check-circle',
+                'Escalated': 'fa-exclamation-triangle'
+            };
+            return icons[status] || 'fa-question-circle';
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'Flood': 'fa-water',
+                'Fire': 'fa-fire',
+                'Road': 'fa-road',
+                'Health': 'fa-heartbeat',
+                'Security': 'fa-shield-alt',
+                'Waste': 'fa-trash',
+                'Infrastructure': 'fa-building',
+                'Other': 'fa-ellipsis-h'
+            };
+            return icons[category] || 'fa-exclamation-circle';
+        }
+
+        function viewReport(trackingId) {
+            // Navigate to track page with tracking ID parameter (using the correct route)
+            window.location.href = `/track/${trackingId}`;
+        }
+
+        function copyTrackingId(trackingId) {
+            navigator.clipboard.writeText(trackingId).then(function () {
+                showToast('Tracking ID copied to clipboard!', 'success');
+            }).catch(function (err) {
+                console.error('Error copying tracking ID:', err);
+                showToast('Error copying tracking ID', 'error');
+            });
+        }
+
+        function showModal(title, content) {
+            // Create a temporary modal to show the results
+            const modalHtml = `
+                <div class="modal fade lt-modal" id="reportsModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-0">
+                                ${content}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Remove existing modal if present
+            const existingModal = document.getElementById('reportsModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // Add new modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('reportsModal'));
+            modal.show();
+
+            // Clean up when modal is hidden
+            document.getElementById('reportsModal').addEventListener('hidden.bs.modal', function () {
+                this.remove();
+            });
+        }
+
+        function getStatusMarker(status) {
+            const statusColors = {
+                'Pending': '#ef4444',
+                'In Progress': '#2563eb',
+                'Resolved': '#059669',
+                'Escalated': '#f97316'
+            };
+
+            const color = statusColors[status] || '#ef4444';
+
+            return L.divIcon({
+                className: 'custom-circle-marker',
+                html: `<div class="circle-marker status-${status.toLowerCase().replace(' ', '-')}"></div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+        }
+
+        function addTupiBoundaryToMap(leafletMap) {
+            return L.geoJSON(gis.municipalBoundary, {
+                style: municipalLineStyle,
+                interactive: false
+            }).addTo(leafletMap);
+        }
+
+        function addBarangayBoundariesToMap(leafletMap) {
+            return L.geoJSON(gis.barangays, {
+                style: function (feature) {
+                    return {
+                        color: '#0d9488',
+                        weight: 2,
+                        opacity: 0.6,
+                        fillColor: '#0d9488',
+                        fillOpacity: 0.05,
+                        dashArray: '4'
+                    };
+                },
+                onEachFeature: function (feature, layer) {
+                    if (feature.properties && feature.properties.name) {
+                        layer.bindTooltip("Brgy. " + feature.properties.name, {
+                            permanent: false,
+                            direction: 'center',
+                            className: 'barangay-tooltip'
+                        });
+                    }
+                }
+            }).addTo(leafletMap);
+        }
+
+        function maskOutsideTupi(leafletMap) {
+            if (!gis.municipalBoundary) return;
+            const coords = gis.municipalBoundary.features[0].geometry.coordinates[0];
+            // GeoJSON coords are [lng, lat], Leaflet wants [lat, lng]
+            let hole = coords.map(c => [c[1], c[0]]);
+
+            // Outer ring covering the world
+            let world = [
+                [-90, -180],
+                [90, -180],
+                [90, 180],
+                [-90, 180],
+                [-90, -180]
+            ];
+
+            L.polygon([world, hole], {
+                color: 'transparent',
+                fillColor: '#f8fafc', // match the background theme of the page
+                fillOpacity: 0.85,    // beautifully fade out non-Tupi areas
+                weight: 0,
+                interactive: false
+            }).addTo(leafletMap);
+        }
+
+        async function initMaps() {
+            console.log('Initializing maps...');
+
+            try {
+                // Initialize main map (Locked, non-interactive overview)
+                map = L.map('map', {
+                    zoomControl: false,
+                    dragging: false,
+                    scrollWheelZoom: false,
+                    doubleClickZoom: false,
+                    touchZoom: false,
+                    boxZoom: false,
+                    keyboard: false
+                }).setView(tupiCenter, 13);
+
+                // Add tile layers (satellite and street view)
+                const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: ' OpenStreetMap contributors'
+                });
+
+                const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: ' Esri & Contributors'
+                });
+
+                // Add street layer as default
+                streetLayer.addTo(map);
+
+                // Store layers for toggling
+                map.streetLayer = streetLayer;
+                map.satelliteLayer = satelliteLayer;
+
+                // Add layer control with legend
+                const baseMaps = {
+                    "Street View": streetLayer,
+                    "Satellite View": satelliteLayer
+                };
+
+                // Create overlay layers for legend
+                const overlayMaps = {};
+
+                // Add layer control
+                L.control.layers(baseMaps, overlayMaps, {
+                    position: 'topright'
+                }).addTo(map);
+
+                // Initialize report map with geofence
+                initReportMap();
+
+                // Store layers for toggling in report map
+                reportMap.streetLayer = reportStreetLayer;
+                reportMap.satelliteLayer = reportSatelliteLayer;
+
+                console.log('Maps initialized successfully');
+
+                const loaded = await gis.loadGeoData();
+                if (loaded && gis.municipalBoundary && gis.barangays) {
+                    addTupiBoundaryToMap(map);
+                    addTupiBoundaryToMap(reportMap);
+
+                    // Add all barangays to both maps
+                    addBarangayBoundariesToMap(map);
+                    addBarangayBoundariesToMap(reportMap);
+
+                    // Mask everything outside Tupi
+                    maskOutsideTupi(map);
+                    maskOutsideTupi(reportMap);
+
+                    const b = gis.getMunicipalBounds();
+                    if (b) {
+                        const leafletBounds = L.latLngBounds(b[0], b[1]);
+                        const paddedMaxBounds = leafletBounds.pad(0.2); // Add 20% margin to prevent zoom conflict
+
+                        // Apply Geo-Fence restrictively
+                        map.setMaxBounds(paddedMaxBounds);
+                        map.options.maxBoundsViscosity = 1.0;
+                        map.fitBounds(leafletBounds, { padding: [10, 10] }); // Less padding to maximize space
+
+                        // Handle resize to keep map perfectly framed
+                        window.addEventListener('resize', () => {
+                            map.fitBounds(leafletBounds, { padding: [10, 10] });
+                        });
+                    }
+                } else {
+                    console.warn('GIS GeoJSON failed to load; map shows base tiles only.');
+                    showToast('Could not load Tupi boundary data. Check /static/js/*.geojson paths.', 'error');
+                }
+
+                map.on('click', function (e) {
+                    // Disable clicking on main public map to prevent confusion
+                    // Only allow clicking in report modal map
+                    console.log('Main map click disabled - use report modal to add markers');
+                });
+                reportMap.on('click', handleReportMapClick);
+
+                const reportModal = document.getElementById('reportModal');
+                if (reportModal) {
+                    reportModal.addEventListener('shown.bs.modal', function () {
+                        // Use multiple invalidateSize calls to ensure tiles fully render
+                        // First call: immediate layout recalculation
+                        reportMap.invalidateSize({ animate: false });
+
+                        // Second call: after Bootstrap animation completes (~300ms)
+                        setTimeout(() => {
+                            reportMap.invalidateSize({ animate: false });
+
+                            const rb = gis.getMunicipalBounds();
+                            if (rb) {
+                                const rbLeaflet = L.latLngBounds(rb[0], rb[1]);
+                                reportMap.options.maxBoundsViscosity = 1.0;
+
+                                // Snap instantly to bounds and trigger tile load
+                                reportMap.fitBounds(rbLeaflet, { padding: [0, 0], animate: false });
+
+                                // Strictly lock panning and prevent zooming out past Tupi
+                                reportMap.setMaxBounds(reportMap.getBounds().pad(0.05));
+                                reportMap.setMinZoom(reportMap.getZoom());
+                            }
+
+                            // Third call: force redraw of all tiles to fix any gray areas
+                            setTimeout(() => {
+                                reportMap.invalidateSize({ animate: false });
+                                // Refresh tile layers to reload any missing tiles
+                                reportMap.eachLayer(function (layer) {
+                                    if (layer instanceof L.TileLayer) {
+                                        layer.redraw();
+                                    }
+                                });
+                            }, 200);
+                        }, 350);
+                    });
+                }
+            } catch (error) {
+                console.error('Map initialization failed:', error);
+            }
+        }
+
+        function setFormLocationFromMap(lat, lng) {
+            document.getElementById('latitude').value = lat.toFixed(6);
+            document.getElementById('longitude').value = lng.toFixed(6);
+            const detectedBarangay = detectBarangay(lat, lng);
+            document.getElementById('barangay').value = detectedBarangay.name;
+            document.getElementById('zone').value = detectedBarangay.zone;
+        }
+
+        function handleMapClick(e) {
+            const { lat, lng } = e.latlng;
+            if (currentMarker) {
+                map.removeLayer(currentMarker);
+            }
+            currentMarker = L.marker([lat, lng], { icon: customMarker }).addTo(map);
+            setFormLocationFromMap(lat, lng);
+        }
+
+        // Initialize report map with geofence and nearby incidents
+        async function initReportMap() {
+            // Hide loading indicator
+            const loadingIndicator = document.getElementById('mapLoadingIndicator');
+            if (loadingIndicator) {
+                loadingIndicator.style.display = 'none';
+            }
+
+            reportMap = L.map('reportMap', {
+                center: [6.48, 124.84], // Center of Tupi
+                zoom: 13,
+                minZoom: 11,
+                maxZoom: 18,
+                zoomControl: true
+            });
+
+            // Add tile layers (same as main map)
+            const reportStreetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: ' OpenStreetMap contributors'
+            });
+
+            const reportSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: ' Esri & Contributors'
+            });
+
+            // Add street layer as default
+            reportStreetLayer.addTo(reportMap);
+
+            // Store layers for toggling
+            reportMap.streetLayer = reportStreetLayer;
+            reportMap.satelliteLayer = reportSatelliteLayer;
+
+            // Load and display nearby incidents on the report map
+            await loadNearbyIncidents();
+
+            // Tupi boundary is added automatically by addTupiBoundaryToMap() after gis-utils loads.
+            // Leaving this space clean to prevent duplicate ghost boundaries.
+
+            // Add click handler for location selection
+            reportMap.on('click', handleReportMapClick);
+        }
+
+        // Load nearby incidents for citizen reporting map
+        async function loadNearbyIncidents() {
+            try {
+                const response = await fetch('/api/reports?status=all&limit=50');
+                const data = await response.json();
+                
+                if (data.success && data.reports) {
+                    // Clear existing markers
+                    if (window.reportMapMarkers) {
+                        window.reportMapMarkers.forEach(marker => {
+                            if (reportMap.hasLayer(marker)) {
+                                reportMap.removeLayer(marker);
+                            }
+                        });
+                    }
+                    window.reportMapMarkers = [];
+
+                    // Add incident markers to report map
+                    data.reports.forEach(report => {
+                        if (report.latitude && report.longitude) {
+                            // Create status-based marker
+                            const markerIcon = getStatusMarker(report.status);
+                            const marker = L.marker([report.latitude, report.longitude], {
+                                icon: markerIcon,
+                                title: `${report.category} - ${report.status}`,
+                                riseOnHover: true
+                            }).addTo(reportMap);
+
+                            // Create popup content
+                            const popupContent = `
+                                <div style="min-width: 200px; font-family: 'Plus Jakarta Sans', sans-serif;">
+                                    <div style="font-weight: 600; color: #0d9488; margin-bottom: 4px;">
+                                        ${report.category}
+                                    </div>
+                                    <div style="font-size: 12px; color: #64748b; margin-bottom: 2px;">
+                                        <strong>Status:</strong> ${report.status}
+                                    </div>
+                                    <div style="font-size: 11px; color: #64748b;">
+                                        <strong>Date:</strong> ${new Date(report.created_at).toLocaleDateString()}
+                                    </div>
+                                    <div style="font-size: 11px; color: #64748b;">
+                                        <strong>ID:</strong> ${report.tracking_id}
+                                    </div>
+                                </div>
+                            `;
+
+                            marker.bindPopup(popupContent);
+                            window.reportMapMarkers.push(marker);
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading nearby incidents:', error);
+            }
+        }
+
+        // Get status-based marker for incidents
+        function getStatusMarker(status) {
+            const statusColors = {
+                'Pending': '#ef4444',
+                'In Progress': '#2563eb',
+                'Resolved': '#10b981',
+                'Escalated': '#f59e0b'
+            };
+
+            return L.divIcon({
+                className: 'custom-incident-marker',
+                html: `<div style="
+                    background: ${statusColors[status] || '#64748b'};
+                    border: 4px solid white;
+                    border-radius: 50%;
+                    width: 32px;
+                    height: 32px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+                    position: relative;
+                ">
+                    <div style="
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        width: 12px;
+                        height: 12px;
+                        background: white;
+                        border-radius: 50%;
+                        opacity: 0.8;
+                    "></div>
+                </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+
+            // Add boundary warning for clicks outside Tupi
+            reportMap.on('click', function (e) {
+                const lat = e.latlng.lat;
+                const lng = e.latlng.lng;
+
+                // Check if click is within Tupi boundaries
+                if (!isWithinTupiBounds(lat, lng)) {
+                    showLocationFeedback('You can only report incidents within Tupi municipality.', 'warning');
+                    // Remove any marker that was added outside bounds
+                    if (reportMapMarker) {
+                        reportMap.removeLayer(reportMapMarker);
+                        reportMapMarker = null;
+                    }
+                    return;
+                }
+            });
+        }
+
+        // Check if coordinates are within Tupi bounds
+        function isWithinTupiBounds(lat, lng) {
+            // Use exact GeoJSON point-in-polygon via gis-utils (Ray Casting algorithm)
+            if (window.gis && window.gis.isLoaded && window.gis.municipalBoundary) {
+                return window.gis.isWithinTupi(lat, lng);
+            }
+            // Fallback basic bounds check if GeoJSON fails to load
+            return lat >= 6.275 && lat <= 6.418 && lng >= 124.815 && lng <= 125.105;
+        }
+
+        function handleReportMapClick(e) {
+            const { lat, lng } = e.latlng;
+
+            // Check if click is within Tupi boundaries
+            if (!isWithinTupiBounds(lat, lng)) {
+                showLocationFeedback('You can only report incidents within Tupi municipality.', 'warning');
+                return;
+            }
+
+            if (reportMapMarker) {
+                reportMap.removeLayer(reportMapMarker);
+            }
+            reportMapMarker = L.marker([lat, lng], { icon: customMarker }).addTo(reportMap);
+            setFormLocationFromMap(lat, lng);
+        }
+
+        // Enhanced Location Management System
+        let barangayData = [];
+        let purokData = {};
+        let selectedLocation = null;
+
+        // Load barangays on page load
+        async function loadBarangays() {
+            try {
+                const response = await fetch('/api/barangays');
+                const result = await response.json();
+
+                if (result.success) {
+                    barangayData = result.data;
+                    populateBarangayDropdown();
+                } else {
+                    console.error('Failed to load barangays:', result.error);
+                }
+            } catch (error) {
+                console.error('Error loading barangays:', error);
+            }
+        }
+
+        // Populate barangay dropdown
+        function populateBarangayDropdown() {
+            const barangaySelect = document.getElementById('barangay');
+            barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+
+            barangayData.forEach(barangay => {
+                const option = document.createElement('option');
+                option.value = barangay.id;
+                option.textContent = barangay.name;
+                barangaySelect.appendChild(option);
+            });
+        }
+
+        // Handle barangay change - load corresponding puroks and center map
+        async function onBarangayChange() {
+            const barangayId = document.getElementById('barangay').value;
+            const purokSelect = document.getElementById('purok');
+
+            // Reset purok dropdown
+            purokSelect.innerHTML = '<option value="">Loading...</option>';
+            purokSelect.disabled = true;
+
+            if (!barangayId) {
+                purokSelect.innerHTML = '<option value="">Select Barangay First</option>';
+                purokSelect.disabled = false;
+                return;
+            }
+
+            try {
+                // Load from cache if available
+                if (purokData[barangayId]) {
+                    populatePurokDropdown(purokData[barangayId]);
+                    centerMapOnBarangay(barangayId);
+                    return;
+                }
+
+                // Fetch from API
+                const response = await fetch(`/api/puroks/${barangayId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    purokData[barangayId] = result.data;
+                    populatePurokDropdown(result.data);
+                    centerMapOnBarangay(barangayId);
+                } else {
+                    console.error('Failed to load puroks:', result.error);
+                    purokSelect.innerHTML = '<option value="">Error loading puroks</option>';
+                }
+            } catch (error) {
+                console.error('Error loading puroks:', error);
+                purokSelect.innerHTML = '<option value="">Error loading puroks</option>';
+            } finally {
+                purokSelect.disabled = false;
+            }
+        }
+
+        // Center map on selected barangay
+        function centerMapOnBarangay(barangayId) {
+            // Get barangay coordinates from our data
+            const barangay = barangayData.find(b => b.id == barangayId);
+            if (!barangay) return;
+
+            // Predefined coordinates for each barangay in Tupi
+            const barangayCoordinates = {
+                'Acmonan': [6.3200, 124.9300],
+                'Bololmala': [6.4600, 124.8000],
+                'Bunao': [6.4400, 124.8400],
+                'Cebuano': [6.4700, 124.8800],
+                'Crossing Rubber': [6.3500, 124.9700],
+                'Juan-Loreto Tamayo': [6.4400, 124.8800],
+                'Kablon': [6.4400, 124.8000],
+                'Kalkam': [6.4800, 124.8000],
+                'Linan': [6.4200, 124.8000],
+                'Lunen': [6.4200, 124.8800],
+                'Miasong': [6.4500, 124.8800],
+                'Palian': [6.5200, 124.8000],
+                'Polonuling': [6.5400, 124.8800],
+                'Poblacion': [6.4800, 124.8400],
+                'Simbo': [6.3500, 124.9300],
+                'Tubeng': [6.5400, 124.8000]
+            };
+
+            const coords = barangayCoordinates[barangay.name];
+            if (coords && reportMap) {
+                // Center map on barangay with appropriate zoom
+                reportMap.setView(coords, 14);
+
+                // Add a temporary marker to show the barangay center
+                const tempMarker = L.marker(coords, {
+                    icon: L.divIcon({
+                        className: 'barangay-center-marker',
+                        html: '<div style="position: relative;"><div style="background: #dc2626; color: white; width: 30px; height: 30px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"><span style="transform: rotate(45deg); font-size: 14px;">📍</span></div><div style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: #dc2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); white-space: nowrap;">' + barangay.name + '</div></div>',
+                        iconSize: [100, 60],
+                        iconAnchor: [15, 30]
+                    })
+                }).addTo(reportMap);
+
+                // Remove the temporary marker after 3 seconds
+                setTimeout(() => {
+                    if (reportMap.hasLayer(tempMarker)) {
+                        reportMap.removeLayer(tempMarker);
+                    }
+                }, 3000);
+
+                console.log(`Map centered on ${barangay.name}`);
+            }
+        }
+
+        // Populate purok dropdown
+        function populatePurokDropdown(puroks) {
+            const purokSelect = document.getElementById('purok');
+            purokSelect.innerHTML = '<option value="">Select Purok / Street</option>';
+
+            // Group by type for better organization
+            const grouped = puroks.reduce((acc, purok) => {
+                if (!acc[purok.type]) acc[purok.type] = [];
+                acc[purok.type].push(purok);
+                return acc;
+            }, {});
+
+            // Add puroks by type
+            ['purok', 'sitio', 'street'].forEach(type => {
+                if (grouped[type]) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = type.charAt(0).toUpperCase() + type.slice(1) + 's';
+
+                    grouped[type].forEach(purok => {
+                        const option = document.createElement('option');
+                        option.value = purok.id;
+                        option.textContent = purok.name;
+                        optgroup.appendChild(option);
+                    });
+
+                    purokSelect.appendChild(optgroup);
+                }
+            });
+        }
+
+        // Enhanced location detection from map click
+        async function setFormLocationFromMap(lat, lng) {
+            try {
+                // Show loading state
+                document.getElementById('barangay').disabled = true;
+                const streetInput = document.getElementById('street') || document.getElementById('purok');
+                if (streetInput) streetInput.disabled = true;
+
+                // Set coordinates
+                document.getElementById('latitude').value = lat.toFixed(6);
+                document.getElementById('longitude').value = lng.toFixed(6);
+
+                let village = '';
+                let road = '';
+
+                // Try Nominatim API first for accurate street and barangay
+                try {
+                    const nomRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                    if (nomRes.ok) {
+                        const nomData = await nomRes.json();
+                        if (nomData && nomData.address) {
+                            village = nomData.address.village || nomData.address.suburb || nomData.address.neighbourhood || nomData.address.city_district || nomData.address.city || '';
+                            road = nomData.address.road || nomData.address.residential || nomData.address.path || nomData.address.pedestrian || nomData.address.county || '';
+                        }
+                    }
+                } catch (e) {
+                    console.error('Nominatim error', e);
+                }
+
+                // If Nominatim is missing data, try fallback
+                if (!village || !road) {
+                    try {
+                        const response = await fetch(`/api/detect-barangay?lat=${lat}&lng=${lng}`);
+                        const result = await response.json();
+                        if (result.success && result.data && result.data.barangay) {
+                            if (!village) village = result.data.barangay.name;
+                        }
+                    } catch (e) {
+                        console.error('Fallback api error', e);
+                    }
+                }
+
+                document.getElementById('barangay').value = village || 'Tupi';
+                if (streetInput) {
+                    streetInput.value = road || 'Unknown Street';
+                }
+
+                // Show success feedback
+                showLocationFeedback('Location accurately detected!', 'success');
+
+            } catch (error) {
+                console.error('Error detecting location:', error);
+                document.getElementById('barangay').disabled = false;
+                const streetInput = document.getElementById('street') || document.getElementById('purok');
+                if (streetInput) streetInput.disabled = false;
+                showLocationFeedback('Please fill barangay and street manually', 'warning');
+            } finally {
+                document.getElementById('barangay').disabled = false;
+                const streetInput = document.getElementById('street') || document.getElementById('purok');
+                if (streetInput) streetInput.disabled = false;
+            }
+        }
+
+        // Show location feedback
+        function showLocationFeedback(message, type) {
+            // Create temporary alert
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show mt-2 mb-0 border-0 shadow-sm`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                <span class="fw-semibold">${message}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            // Insert after map
+            const mapSection = document.querySelector('#reportMap').closest('.lt-form-section');
+
+            // Check if one already exists and remove
+            const existingAlert = mapSection.querySelector('.alert');
+            if (existingAlert) existingAlert.remove();
+
+            mapSection.appendChild(alert);
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.classList.remove('show');
+                    setTimeout(() => alert.remove(), 150);
+                }
+            }, 3000);
+        }
+
+        // Form validation
+        function validateLocationForm() {
+            const barangay = document.getElementById('barangay').value;
+            const streetInput = document.getElementById('street') ? document.getElementById('street').value : document.getElementById('purok').value;
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+
+            if (!barangay || !streetInput || !lat || !lng) {
+                showLocationFeedback('Please mark location on map or fill barangay and street', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Initialize location system on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add form validation
+            document.getElementById('reportForm').addEventListener('submit', function (e) {
+                if (!validateLocationForm()) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+        async function loadReports(status = 'all') {
+            try {
+                const response = await fetch(`/api/reports?status=${status}`);
+                const data = await response.json();
+
+                // Clear existing markers
+                markers.forEach(marker => map.removeLayer(marker));
+                markers = [];
+
+                // Add report markers - only those within Tupi boundaries
+                data.reports.forEach(report => {
+                    if (report.latitude && report.longitude) {
+                        // Check if report is within Tupi municipal boundaries
+                        if (isWithinTupi(report.latitude, report.longitude)) {
+                            const marker = L.marker([report.latitude, report.longitude], {
+                                icon: getStatusMarker(report.status),
+                                interactive: false // Disable interaction for static overview
+                            }).addTo(map);
+
+                            markers.push(marker);
+                        }
+                    }
+                });
+
+                // Update statistics
+                updateStatistics(data.reports);
+
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                showToast('Error loading reports', 'error');
+            }
+        }
+
+        function isWithinTupi(lat, lng) {
+            if (gis.isLoaded && gis.municipalBoundary) {
+                return gis.isWithinTupi(lat, lng);
+            }
+            return lat >= 6.275 && lat <= 6.418 && lng >= 124.815 && lng <= 125.105;
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Pending': 'secondary',
+                'In Progress': 'primary',
+                'Resolved': 'success',
+                'Escalated': 'danger'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function updateStatistics(reports) {
+            const total = reports.length;
+            const pending = reports.filter(r => r.status === 'Pending').length;
+            const inProgress = reports.filter(r => r.status === 'In Progress').length;
+            const resolved = reports.filter(r => r.status === 'Resolved').length;
+            const escalated = reports.filter(r => r.status === 'Escalated').length;
+
+            document.getElementById('totalReports').textContent = total;
+            document.getElementById('pendingReports').textContent = pending;
+            document.getElementById('progressReports').textContent = inProgress;
+            document.getElementById('resolvedReports').textContent = resolved;
+            document.getElementById('escalatedReports').textContent = escalated;
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast-' + Date.now();
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast align-items-center text-white bg-${type === 'error' ? 'danger' : type} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body fw-semibold">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+
+            toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+
+            // Remove toast after it's hidden
+            toastElement.addEventListener('hidden.bs.toast', () => {
+                toastElement.remove();
+            });
+        }
+
+        // Handle report submission
+        document.getElementById('reportForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            // Add client-side timestamp to ensure correct local time
+            const now = new Date();
+            const localTimeStr = now.toLocaleString();
+            const utcTimeStr = now.toISOString();
+
+            // Add multiple time fields for backend flexibility
+            formData.append('client_timestamp', utcTimeStr);
+            formData.append('client_local_time', localTimeStr);
+            formData.append('client_timezone', Intl.DateTimeFormat().resolvedOptions().timeZone);
+            formData.append('submission_time', utcTimeStr); // Primary field
+            formData.append('local_submission_time', localTimeStr); // Backup field
+
+            console.log('Time data being sent:', {
+                localTime: localTimeStr,
+                utcTime: utcTimeStr,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                submissionTime: utcTimeStr,
+                localSubmissionTime: localTimeStr
+            });
+
+            // Show loading
+            loadingSpinner.style.display = 'block';
+
+            try {
+                const response = await fetch('/report', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+
+                    // Show success message with time info
+                    const submitTime = new Date().toLocaleString();
+                    showToast(`Report submitted successfully at ${submitTime}! Tracking ID: ${result.tracking_id}`, 'success');
+
+                    // Reset form
+                    this.reset();
+                    if (currentMarker && map) {
+                        map.removeLayer(currentMarker);
+                        currentMarker = null;
+                    }
+                    if (reportMapMarker && reportMap) {
+                        reportMap.removeLayer(reportMapMarker);
+                        reportMapMarker = null;
+                    }
+
+                    // Reload reports
+                    loadReports(currentStatus);
+
+                } else {
+                    showToast(result.error || 'Failed to submit report', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error submitting report:', error);
+                showToast('Error submitting report', 'error');
+            } finally {
+                // Hide loading
+                loadingSpinner.style.display = 'none';
+            }
+        });
+
+        // Filter buttons
+        let currentStatus = 'all';
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                // Update active state
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // Load filtered reports
+                currentStatus = this.dataset.status;
+                loadReports(currentStatus);
+            });
+        });
+
+        function tickClock() {
+            const el = document.getElementById('ltClock');
+            if (el) {
+                el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        async function refreshWeather() {
+            const textEl = document.getElementById('ltWeatherText');
+            const iconEl = document.getElementById('ltWeatherIcon');
+            if (!textEl) return;
+            try {
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=6.3333&longitude=124.95&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSingapore';
+                const res = await fetch(url);
+                const data = await res.json();
+                const t = data.current?.temperature_2m;
+                const code = data.current?.weather_code;
+                const isDay = data.current?.is_day;
+                const labels = {
+                    0: 'Clear', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+                    45: 'Fog', 48: 'Fog', 51: 'Drizzle', 61: 'Rain', 80: 'Rain showers', 95: 'Storm'
+                };
+                const label = labels[code] || 'Weather';
+
+                if (iconEl) {
+                    let iconClass = 'fas fa-cloud'; // default
+                    if (isDay === 0) {
+                        if (code === 0) iconClass = 'fas fa-moon';
+                        else if (code === 1 || code === 2) iconClass = 'fas fa-cloud-moon';
+                        else if (code === 3) iconClass = 'fas fa-cloud';
+                        else if (code === 45 || code === 48) iconClass = 'fas fa-smog';
+                        else if (code === 51 || code === 61 || code === 80) iconClass = 'fas fa-cloud-moon-rain';
+                        else if (code === 95) iconClass = 'fas fa-bolt';
+                    } else {
+                        if (code === 0) iconClass = 'fas fa-sun';
+                        else if (code === 1 || code === 2) iconClass = 'fas fa-cloud-sun';
+                        else if (code === 3) iconClass = 'fas fa-cloud';
+                        else if (code === 45 || code === 48) iconClass = 'fas fa-smog';
+                        else if (code === 51 || code === 61 || code === 80) iconClass = 'fas fa-cloud-sun-rain';
+                        else if (code === 95) iconClass = 'fas fa-bolt';
+                    }
+                    iconEl.className = iconClass;
+                }
+
+                if (typeof t === 'number') {
+                    textEl.textContent = Math.round(t) + '°C · ' + label;
+                }
+            } catch (e) {
+                textEl.textContent = 'Tupi';
+                if (iconEl) iconEl.className = 'fas fa-cloud-sun';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            const y = document.getElementById('ltYear');
+            if (y) y.textContent = new Date().getFullYear();
+            tickClock();
+            setInterval(tickClock, 1000);
+            refreshWeather();
+            setInterval(refreshWeather, 600000);
+
+            // Initialize Bootstrap modals and ensure DOM is ready
+            function initializeModals() {
+                try {
+                    console.log('Initializing Bootstrap modals...');
+
+                    // Check if modals exist
+                    const reportModal = document.getElementById('reportModal');
+                    const trackModal = document.getElementById('trackModal');
+
+                    // Global modal instances for access throughout the application
+                    let reportModalInstance = null;
+                    let trackModalInstance = null;
+
+                    if (reportModal) {
+                        console.log('Report modal found:', reportModal);
+                        // Initialize Bootstrap modal manually
+                        reportModalInstance = new bootstrap.Modal(reportModal, {
+                            keyboard: false,
+                            backdrop: 'static'
+                        });
+                        console.log('Report modal initialized:', reportModalInstance);
+                    }
+
+                    if (trackModal) {
+                        console.log('Track modal found:', trackModal);
+                        // Initialize Bootstrap modal manually
+                        trackModalInstance = new bootstrap.Modal(trackModal, {
+                            keyboard: false,
+                            backdrop: 'static'
+                        });
+                        console.log('Track modal initialized:', trackModalInstance);
+                    }
+
+                    // Add click event listeners for modal trigger buttons
+                    const reportBtn = document.querySelector('[data-bs-target="#reportModal"]');
+                    const trackBtn = document.querySelector('[data-bs-target="#trackModal"]');
+
+                    if (reportBtn) {
+                        console.log('Report button found:', reportBtn);
+                        reportBtn.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            console.log('Report button clicked');
+                            // Use global modal instance
+                            if (reportModalInstance) {
+                                reportModalInstance.show();
+                            }
+                        });
+                    }
+
+                    if (trackBtn) {
+                        console.log('Track button found:', trackBtn);
+                        trackBtn.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            console.log('Track button clicked');
+                            // Use global modal instance
+                            if (trackModalInstance) {
+                                trackModalInstance.show();
+                            }
+                        });
+                    }
+
+                    console.log('Modal initialization completed');
+
+                } catch (error) {
+                    console.error('Error initializing modals:', error);
+                    showToast('Error initializing modals. Please refresh the page.', 'error');
+                }
+            }
+
+            // Wait for DOM to be ready, then initialize
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeModals);
+            } else {
+                initializeModals();
+            }
+
+            await initMaps();
+            loadReports();
+        });
+    </script>
+</body>
+
+</html>

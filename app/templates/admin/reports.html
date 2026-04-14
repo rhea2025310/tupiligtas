@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Management - LIGTAS TUPI</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Modernized Color Palette */
+            --lt-primary: #0d9488;
+            --lt-primary-dark: #0f766e;
+            --lt-primary-light: #ccfbf1;
+            --lt-secondary: #64748b;
+            --lt-success: #10b981;
+            --lt-success-bg: #d1fae5;
+            --lt-warning: #f59e0b;
+            --lt-warning-bg: #fef3c7;
+            --lt-danger: #ef4444;
+            --lt-danger-bg: #fee2e2;
+            --lt-info: #3b82f6;
+            --lt-info-bg: #dbeafe;
+            --lt-purple: #8b5cf6;
+            --lt-purple-bg: #ede9fe;
+            --lt-gray: #94a3b8;
+            --lt-gray-bg: #f1f5f9;
+            
+            --lt-bg: #f8fafc;
+            --lt-surface: #ffffff;
+            --lt-text: #0f172a;
+            --lt-text-muted: #64748b;
+            --lt-border: #e2e8f0;
+            
+            --lt-radius-lg: 24px;
+            --lt-radius: 16px;
+            --lt-radius-sm: 12px;
+            
+            /* Sleek Shadows */
+            --lt-shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --lt-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --lt-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --lt-shadow-hover: 0 20px 40px -8px rgba(13, 148, 136, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--lt-bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--lt-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--lt-bg); }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .lt-app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sleek Header styling */
+        .lt-header {
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            color: white;
+            padding: 1.25rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lt-header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .lt-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .lt-brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lt-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--lt-radius-sm);
+            background: rgba(255, 255, 255, 0.1);
+            color: #5eead4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .lt-title h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        .lt-title p {
+            font-size: 0.875rem;
+            opacity: 0.85;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .lt-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lt-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .lt-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Dropdown specific overrides */
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--lt-radius);
+            box-shadow: var(--lt-shadow-lg);
+            padding: 0.5rem;
+            margin-top: 0.5rem !important;
+        }
+        
+        .dropdown-item {
+            border-radius: var(--lt-radius-sm);
+            padding: 0.6rem 1rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--lt-gray-bg);
+            color: var(--lt-primary);
+        }
+
+        .lt-main {
+            flex: 1;
+            padding: 2.5rem 0;
+        }
+
+        .lt-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Filters Section */
+        .lt-filters {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--lt-shadow);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .lt-filters:hover {
+            box-shadow: var(--lt-shadow-hover);
+        }
+
+        .lt-filters-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--lt-border);
+        }
+
+        .lt-filters-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--lt-text);
+        }
+
+        .lt-filters-title i {
+            color: var(--lt-primary);
+            background: var(--lt-primary-light);
+            padding: 0.5rem;
+            border-radius: var(--lt-radius-sm);
+            font-size: 1rem;
+        }
+
+        .lt-reports-stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--lt-text-muted);
+        }
+
+        .lt-reports-stats strong {
+            color: var(--lt-text);
+            font-size: 1rem;
+        }
+
+        .lt-filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .lt-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* Custom Date Range Styling */
+        #customDateRange {
+            background: var(--lt-primary-light);
+            border: 1px solid var(--lt-primary);
+            border-radius: var(--lt-radius);
+        }
+
+        #customDateRange .form-label {
+            color: var(--lt-primary-dark);
+            font-weight: 600;
+        }
+
+        #customDateRange .btn-sm {
+            border-radius: var(--lt-radius-sm);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-filter-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-form-control {
+            padding: 0.75rem 1.25rem;
+            border: 1px solid var(--lt-border);
+            border-radius: 999px; /* Pill shape */
+            background: var(--lt-bg);
+            color: var(--lt-text);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            width: 100%;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        /* Styling select arrows natively */
+        select.lt-form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.25rem center;
+            background-size: 1rem;
+            padding-right: 3rem;
+        }
+
+        .lt-form-control:focus {
+            outline: none;
+            border-color: var(--lt-primary);
+            background: var(--lt-surface);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
+        }
+
+        .lt-search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .lt-search-icon {
+            position: absolute;
+            left: 1.25rem;
+            color: var(--lt-text-muted);
+            pointer-events: none;
+        }
+
+        /* Reports Table Container */
+        .lt-reports-container {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            box-shadow: var(--lt-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lt-reports-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--lt-border);
+            background: var(--lt-surface);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .lt-reports-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--lt-text);
+        }
+
+        .lt-reports-title i {
+            color: var(--lt-primary);
+        }
+
+        .lt-reports-badges {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .lt-reports-badges span {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.4rem 0.8rem;
+            border-radius: 99px;
+            background: var(--lt-gray-bg);
+            color: var(--lt-secondary);
+        }
+        .lt-reports-badges span:nth-child(2) { background: var(--lt-gray-bg); color: var(--lt-secondary); }
+        .lt-reports-badges span:nth-child(3) { background: var(--lt-info-bg); color: var(--lt-info); }
+        .lt-reports-badges span:nth-child(4) { background: var(--lt-success-bg); color: var(--lt-success); }
+
+        .lt-table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .lt-table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        .lt-table th {
+            background: var(--lt-bg);
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--lt-secondary);
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            border-bottom: 2px solid var(--lt-border);
+        }
+
+        .lt-table td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--lt-border);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .lt-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .lt-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .lt-tracking-id {
+            font-weight: 800;
+            color: var(--lt-primary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .lt-tracking-id:hover {
+            color: var(--lt-primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Badges Overhaul */
+        .lt-badge, .lt-priority {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-badge.category { background: var(--lt-purple-bg); color: var(--lt-purple); }
+
+        .lt-badge.status-pending { background: var(--lt-gray-bg); color: var(--lt-secondary); }
+        .lt-badge.status-in-progress { background: var(--lt-info-bg); color: var(--lt-info); }
+        .lt-badge.status-resolved { background: var(--lt-success-bg); color: var(--lt-success); }
+        .lt-badge.status-escalated { background: var(--lt-danger-bg); color: var(--lt-danger); }
+
+        .lt-priority.urgent { background: var(--lt-danger-bg); color: var(--lt-danger); }
+        .lt-priority.high { background: var(--lt-warning-bg); color: var(--lt-warning); }
+        .lt-priority.medium { background: var(--lt-info-bg); color: var(--lt-info); }
+        .lt-priority.low { background: var(--lt-success-bg); color: var(--lt-success); }
+
+        /* Action Buttons inside table */
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .lt-action-btn {
+            background: var(--lt-primary-light);
+            color: var(--lt-primary);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .lt-action-btn:hover {
+            background: var(--lt-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+
+        .lt-action-btn.success {
+            background: var(--lt-success-bg);
+            color: var(--lt-success);
+        }
+
+        .lt-action-btn.success:hover {
+            background: var(--lt-success);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .lt-empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--lt-text-muted);
+        }
+
+        .lt-empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--lt-gray);
+            opacity: 0.5;
+        }
+
+        .lt-empty-state h4 {
+            font-weight: 800;
+            color: var(--lt-text);
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .lt-header-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .lt-header-actions {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .lt-filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .lt-main {
+                padding: 1.5rem 0;
+            }
+
+            .lt-container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="lt-app">
+    <!-- Modern Header -->
+    <header class="lt-header">
+        <div class="lt-header-inner">
+            <div class="lt-header-row">
+                <div class="lt-brand">
+                    <div class="lt-logo">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <div class="lt-title">
+                        <h1>Reports Management</h1>
+                        <p>Manage and monitor all incident reports</p>
+                    </div>
+                </div>
+                <div class="lt-header-actions">
+                    <a href="/admin/dashboard" class="lt-btn">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="/admin/analytics" class="lt-btn analytics-btn">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </a>
+                    <div class="dropdown">
+                        <button class="lt-btn dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exportDropdown">
+                            <li><a class="dropdown-item" href="#" onclick="exportReports('excel')">
+                                <i class="fas fa-file-excel text-success me-2"></i>Export to Excel (.xlsx)
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="exportReports('pdf')">
+                                <i class="fas fa-file-pdf text-danger me-2"></i>Export to PDF (.pdf)
+                            </a></li>
+                        </ul>
+                    </div>
+                    <a href="/admin/logout" class="lt-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="lt-main">
+        <div class="lt-container">
+            <!-- Modern Filters -->
+            <div class="lt-filters">
+                <div class="lt-filters-header">
+                    <h2 class="lt-filters-title">
+                        <i class="fas fa-filter"></i>
+                        Filters & Search
+                    </h2>
+                    <div class="lt-reports-stats">
+                        <span><strong>{{ reports|length }}</strong> reports found</span>
+                        {% if current_status != 'all' or current_category != 'all' %}
+                        <span>• Filtered</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="lt-filters-grid">
+                    <div class="lt-filter-group">
+                        <label class="lt-filter-label">Status</label>
+                        <select class="lt-form-control" id="statusFilter" onchange="filterReports()">
+                            <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Status</option>
+                            <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if current_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if current_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            <option value="Escalated" {% if current_status == 'Escalated' %}selected{% endif %}>Escalated</option>
+                        </select>
+                    </div>
+                    
+                    <div class="lt-filter-group">
+                        <label class="lt-filter-label">Category</label>
+                        <select class="lt-form-control" id="categoryFilter" onchange="filterReports()">
+                            <option value="all" {% if current_category == 'all' %}selected{% endif %}>All Categories</option>
+                            <option value="Flood" {% if current_category == 'Flood' %}selected{% endif %}>Flood</option>
+                            <option value="Accident" {% if current_category == 'Accident' %}selected{% endif %}>Accident</option>
+                            <option value="Fire" {% if current_category == 'Fire' %}selected{% endif %}>Fire</option>
+                            <option value="Medical" {% if current_category == 'Medical' %}selected{% endif %}>Medical</option>
+                            <option value="Crime" {% if current_category == 'Crime' %}selected{% endif %}>Crime</option>
+                            <option value="Other" {% if current_category == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="lt-filter-group">
+                        <label class="lt-filter-label">Time Period</label>
+                        <select class="lt-form-control" id="timeFilter" onchange="handleTimeFilterChange()">
+                            <option value="all">All Time</option>
+                            <option value="weekly">Last 7 Days</option>
+                            <option value="monthly">Last 30 Days</option>
+                            <option value="yearly">Last 365 Days</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                    
+                    <div class="lt-filter-group" id="customDateRange" style="display: none;">
+                        <label class="lt-filter-label">Custom Date Range</label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label small">Start Date</label>
+                                <input type="date" class="form-control" id="startDate" max="">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small">End Date</label>
+                                <input type="date" class="form-control" id="endDate" max="">
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="applyCustomDateRange()">
+                                <i class="fas fa-calendar-check me-1"></i> Apply Range
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearDateRange()">
+                                <i class="fas fa-times me-1"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="lt-filter-group">
+                        <label class="lt-filter-label">Search Reports</label>
+                        <div class="lt-search-wrapper">
+                            <i class="fas fa-search lt-search-icon"></i>
+                            <input type="text" class="lt-form-control" id="searchInput" style="padding-left: 2.75rem;" placeholder="Search by ID, category..." onkeyup="searchReports()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modern Reports Table -->
+            <div class="lt-reports-container">
+                <div class="lt-reports-header">
+                    <h3 class="lt-reports-title">
+                        <i class="fas fa-list-check"></i>
+                        Incident Reports List
+                    </h3>
+                    <div class="lt-reports-badges">
+                        <span>{{ reports|length }} Total</span>
+                        <span>{{ pending_count }} Pending</span>
+                        <span>{{ in_progress_count }} In Progress</span>
+                        <span>{{ resolved_count }} Resolved</span>
+                    </div>
+                </div>
+                
+                <div class="lt-table-container">
+                    <table class="lt-table">
+                        <thead>
+                            <tr>
+                                <th>Tracking ID</th>
+                                <th>Category</th>
+                                <th>Department</th>
+                                <th>Barangay</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports %}
+                            <tr>
+                                <td>
+                                    <a href="/admin/report/{{ report.id }}" class="lt-tracking-id">
+                                        {{ report.tracking_id }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="lt-badge category">{{ report.category }}</span>
+                                </td>
+                                <td>{{ report.department }}</td>
+                                <td>{{ report.barangay }}</td>
+                                <td>
+                                    <span class="lt-badge status-{{ report.status.lower().replace(' ', '-') }}">
+                                        {{ report.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="lt-priority {{ report.priority.lower() }}">
+                                        {{ report.priority }}
+                                    </span>
+                                </td>
+                                <td class="text-muted" data-time-short="{{ report.created_at.isoformat() + 'Z' }}">{{ report.created_at.strftime('%m/%d %H:%M') }}</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a href="/admin/report/{{ report.id }}" class="lt-action-btn">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        {% if report.status != 'Resolved' %}
+                                        <button class="lt-action-btn success" onclick="quickResolve({{ report.id }})">
+                                            <i class="fas fa-check"></i> Resolve
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="8" class="lt-empty-state">
+                                    <div class="lt-empty-icon">
+                                        <i class="fas fa-folder-open"></i>
+                                    </div>
+                                    <h4>No Reports Found</h4>
+                                    <p>No reports match your current filter criteria.<br>Try adjusting your filters or search terms to find what you're looking for.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Initialize filter values on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentTimeFilter = '{{ current_time_filter or "all" }}';
+            const startDate = '{{ start_date or "" }}';
+            const endDate = '{{ end_date or "" }}';
+            
+            // Set current filter values
+            document.getElementById('timeFilter').value = currentTimeFilter;
+            if (startDate) {
+                document.getElementById('startDate').value = startDate;
+            }
+            if (endDate) {
+                document.getElementById('endDate').value = endDate;
+            }
+            
+            // Show custom date range if it was previously selected
+            if (currentTimeFilter === 'custom' || startDate || endDate) {
+                document.getElementById('customDateRange').style.display = 'block';
+            }
+        });
+
+        function filterReports() {
+            const status = document.getElementById('statusFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const timeFilter = document.getElementById('timeFilter').value;
+            
+            const params = new URLSearchParams();
+            if (status !== 'all') params.append('status', status);
+            if (category !== 'all') params.append('category', category);
+            if (timeFilter !== 'all') params.append('time_filter', timeFilter);
+            
+            // Add custom date range parameters if applicable
+            if (timeFilter === 'custom') {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                if (startDate) params.append('start_date', startDate);
+                if (endDate) params.append('end_date', endDate);
+            }
+            
+            window.location.href = `/admin/reports?${params.toString()}`;
+        }
+
+        function handleTimeFilterChange() {
+            const timeFilter = document.getElementById('timeFilter').value;
+            const customDateRange = document.getElementById('customDateRange');
+            
+            if (timeFilter === 'custom') {
+                customDateRange.style.display = 'block';
+                // Set default date range (last 30 days)
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(endDate.getDate() - 30);
+                
+                document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+                document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+                document.getElementById('endDate').max = endDate.toISOString().split('T')[0];
+            } else {
+                customDateRange.style.display = 'none';
+                // Clear custom dates when switching to preset filters
+                document.getElementById('startDate').value = '';
+                document.getElementById('endDate').value = '';
+            }
+        }
+
+        function applyCustomDateRange() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date must be before end date');
+                return;
+            }
+            
+            // Apply the filter
+            filterReports();
+        }
+
+        function clearDateRange() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('timeFilter').value = 'all';
+            document.getElementById('customDateRange').style.display = 'none';
+            filterReports();
+        }
+        
+        function searchReports() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('.lt-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        }
+        
+        async function quickResolve(reportId) {
+            if (confirm('Are you sure you want to mark this report as resolved?')) {
+                try {
+                    const formData = new FormData();
+                    formData.append('status', 'Resolved');
+                    formData.append('actual_resolution_time', new Date().toISOString());
+                    
+                    const response = await fetch(`/admin/update_status/${reportId}`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to update status: ' + result.error);
+                    }
+                } catch (error) {
+                    alert('Error updating status: ' + error.message);
+                }
+            }
+        }
+        
+        // Export functionality for reports (Excel and PDF)
+        async function exportReports(format) {
+            try {
+                // Only allow Excel and PDF formats
+                if (format !== 'excel' && format !== 'pdf') {
+                    showNotification('Only Excel and PDF export are available', 'warning');
+                    return;
+                }
+                
+                // Get current filter parameters
+                const status = document.getElementById('statusFilter').value;
+                const category = document.getElementById('categoryFilter').value;
+                const timeFilter = document.getElementById('timeFilter').value;
+                
+                // Build query parameters
+                const params = new URLSearchParams();
+                params.append('format', format);
+                if (status !== 'all') params.append('status', status);
+                if (category !== 'all') params.append('category', category);
+                if (timeFilter !== 'all') params.append('time_filter', timeFilter);
+                
+                // Show loading state
+                const exportBtn = document.getElementById('exportDropdown');
+                const originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Exporting...';
+                exportBtn.disabled = true;
+                
+                // Fetch export data
+                const response = await fetch(`/admin/export/reports?${params.toString()}`);
+                
+                if (response.ok) {
+                    // Get filename with timestamp
+                    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+                    let filename = `tupi_reports_${timestamp}`;
+                    
+                    // Add time period to filename if filtered
+                    if (timeFilter !== 'all') {
+                        filename += `_${timeFilter}`;
+                    }
+                    
+                    // Handle different formats
+                    if (format === 'excel') {
+                        filename += '.xlsx';
+                        const blob = await response.blob();
+                        downloadFile(blob, filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+                    } else if (format === 'pdf') {
+                        filename += '.pdf';
+                        const blob = await response.blob();
+                        downloadFile(blob, filename, 'application/pdf');
+                    }
+                    
+                    // Show success message
+                    showNotification('Reports exported successfully!', 'success');
+                } else {
+                    throw new Error('Export failed');
+                }
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('Failed to export reports: ' + error.message, 'error');
+            } finally {
+                // Restore button state
+                const exportBtn = document.getElementById('exportDropdown');
+                exportBtn.innerHTML = '<i class="fas fa-download"></i> Export';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        function downloadFile(blob, filename, mimeType) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+        
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; border: none; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;';
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        // Initialize local time displays
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('[data-time-short]').forEach(el => {
+                const timeAttr = el.getAttribute('data-time-short');
+                if (timeAttr) {
+                    const dt = new Date(timeAttr);
+                    if (!isNaN(dt)) {
+                        let localTimeStr = dt.toLocaleString('en-US', {
+                            month: '2-digit', day: '2-digit', 
+                            hour: '2-digit', minute: '2-digit', hour12: false
+                        });
+                        el.textContent = localTimeStr.replace(', ', ' ');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1438 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report.tracking_id }} - Report Details | LIGTAS TUPI</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Plus Jakarta Sans Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Modernized Color Palette */
+            --lt-primary: #0d9488;
+            --lt-primary-dark: #0f766e;
+            --lt-primary-light: #ccfbf1;
+            --lt-secondary: #64748b;
+            --lt-success: #10b981;
+            --lt-success-bg: #d1fae5;
+            --lt-warning: #f59e0b;
+            --lt-warning-bg: #fef3c7;
+            --lt-danger: #ef4444;
+            --lt-danger-bg: #fee2e2;
+            --lt-info: #3b82f6;
+            --lt-info-bg: #dbeafe;
+            --lt-purple: #8b5cf6;
+            --lt-purple-bg: #ede9fe;
+            --lt-gray: #94a3b8;
+            --lt-gray-bg: #f1f5f9;
+            
+            --lt-bg: #f8fafc;
+            --lt-surface: #ffffff;
+            --lt-text: #0f172a;
+            --lt-text-muted: #64748b;
+            --lt-border: #e2e8f0;
+            
+            --lt-radius-lg: 24px;
+            --lt-radius: 16px;
+            --lt-radius-sm: 12px;
+            
+            /* Sleek Shadows */
+            --lt-shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --lt-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --lt-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            --lt-shadow-hover: 0 20px 40px -8px rgba(13, 148, 136, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--lt-bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--lt-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--lt-bg); }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .lt-app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sleek Header styling */
+        .lt-header {
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            color: white;
+            padding: 1.25rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lt-header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .lt-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .lt-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1.25rem;
+            border-radius: 999px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .lt-breadcrumb a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lt-breadcrumb a:hover {
+            color: #5eead4;
+        }
+
+        .lt-breadcrumb span {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lt-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lt-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 0.65rem 1.25rem;
+            border-radius: 999px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .lt-main {
+            flex: 1;
+            padding: 2.5rem 0;
+        }
+
+        .lt-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .lt-content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .lt-content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Report Cards Setup */
+        .lt-report-card {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            box-shadow: var(--lt-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lt-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--lt-border);
+            background: var(--lt-surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .lt-card-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--lt-text);
+        }
+        
+        .lt-card-title i {
+            color: var(--lt-primary);
+        }
+
+        .lt-badges {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        /* Badges Overhaul */
+        .lt-badge, .lt-priority {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-badge.status-pending { background: var(--lt-gray-bg); color: var(--lt-secondary); }
+        .lt-badge.status-in-progress { background: var(--lt-info-bg); color: var(--lt-info); }
+        .lt-badge.status-resolved { background: var(--lt-success-bg); color: var(--lt-success); }
+        .lt-badge.status-escalated { background: var(--lt-danger-bg); color: var(--lt-danger); }
+
+        .lt-priority.urgent { background: var(--lt-danger-bg); color: var(--lt-danger); }
+        .lt-priority.high { background: var(--lt-warning-bg); color: var(--lt-warning); }
+        .lt-priority.medium { background: var(--lt-info-bg); color: var(--lt-info); }
+        .lt-priority.low { background: var(--lt-success-bg); color: var(--lt-success); }
+
+        .lt-card-body {
+            padding: 2rem;
+        }
+
+        .lt-info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .lt-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            padding: 1.25rem;
+            background: #f8fafc;
+            border-radius: var(--lt-radius-sm);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .lt-info-item:hover {
+            background: var(--lt-surface);
+            border-color: var(--lt-border);
+            box-shadow: var(--lt-shadow-sm);
+        }
+
+        .lt-info-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--lt-primary-light);
+            color: var(--lt-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .lt-info-content {
+            flex: 1;
+        }
+
+        .lt-info-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+
+        .lt-info-value {
+            color: var(--lt-text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 0.25rem;
+        }
+
+        .lt-tracking-id {
+            background: var(--lt-primary-light);
+            color: var(--lt-primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            display: inline-block;
+            margin-top: 0.5rem;
+            border: 1px solid rgba(13, 148, 136, 0.2);
+            font-size: 0.9rem;
+        }
+
+        .lt-message-section {
+            grid-column: 1 / -1;
+            height: 100%;
+        }
+
+        .lt-feedback-section {
+            grid-column: 1 / -1;
+            height: 100%;
+        }
+
+        .lt-feedback-card {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            box-shadow: var(--lt-shadow-lg);
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .lt-feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--lt-border);
+        }
+
+        .lt-feedback-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--lt-text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-feedback-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .lt-feedback-rating {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .lt-feedback-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--lt-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-feedback-stars {
+            display: flex;
+            gap: 0.25rem;
+            font-size: 1.25rem;
+        }
+
+        .lt-feedback-score {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--lt-warning);
+            margin-left: 0.5rem;
+        }
+
+        .lt-feedback-comment {
+            background: var(--lt-gray-bg);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius);
+            padding: 1rem;
+        }
+
+        .lt-feedback-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--lt-text);
+            position: relative;
+        }
+
+        .feedback-content {
+            max-height: 120px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .feedback-content.expanded {
+            max-height: none;
+        }
+
+        .btn-expand {
+            background: none;
+            border: none;
+            color: var(--lt-primary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--lt-radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .btn-expand:hover {
+            background: var(--lt-primary-light);
+            color: var(--lt-primary-dark);
+        }
+
+        .lt-feedback-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .lt-feedback-date {
+            color: var(--lt-secondary);
+            font-weight: 500;
+        }
+
+        .lt-feedback-empty {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--lt-secondary);
+        }
+
+        .lt-feedback-empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .lt-feedback-empty-text {
+            margin-bottom: 1rem;
+        }
+
+        .lt-feedback-empty-text strong {
+            color: var(--lt-text);
+            font-size: 1.1rem;
+        }
+
+        .lt-feedback-empty-text p {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .lt-feedback-pending {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--lt-border);
+        }
+
+        .lt-message-card {
+            background: var(--lt-surface);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius-lg);
+            box-shadow: var(--lt-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .lt-message-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--lt-border);
+            background: var(--lt-surface);
+        }
+
+        .lt-message-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--lt-text);
+        }
+        
+        .lt-message-title i {
+            color: var(--lt-primary);
+        }
+
+        .lt-messages-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .lt-message-item {
+            background: var(--lt-bg);
+            border: 1px solid var(--lt-border);
+            border-radius: var(--lt-radius);
+            padding: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .lt-message-item:hover {
+            box-shadow: var(--lt-shadow-sm);
+        }
+
+        .lt-message-item-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .lt-message-sender {
+            font-weight: 700;
+            color: var(--lt-text);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .lt-message-badge {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .lt-message-badge.admin { background: var(--lt-success-bg); color: var(--lt-success); }
+        .lt-message-badge.citizen { background: var(--lt-info-bg); color: var(--lt-info); }
+
+        .lt-message-text {
+            color: var(--lt-text);
+            line-height: 1.6;
+            margin-bottom: 0;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .lt-message-time {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--lt-text-muted);
+        }
+
+        .lt-form-control {
+            width: 100%;
+            padding: 0.85rem 1.25rem;
+            border: 1px solid var(--lt-border);
+            border-radius: 999px;
+            background: var(--lt-bg);
+            color: var(--lt-text);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .lt-form-control:focus {
+            outline: none;
+            border-color: var(--lt-primary);
+            background: var(--lt-surface);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
+        }
+
+        .lt-message-form {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--lt-border);
+            background: #f8fafc;
+            margin-top: auto;
+        }
+
+        .lt-input-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .lt-input-group .lt-form-control {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .lt-input-group .lt-btn-primary {
+            border-radius: 999px;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .lt-btn-primary {
+            background: var(--lt-primary);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-btn-primary:hover {
+            background: var(--lt-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+
+        .lt-btn-success { background: var(--lt-success); }
+        .lt-btn-success:hover { background: #047857; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2); }
+
+        .lt-btn-warning { background: var(--lt-warning); }
+        .lt-btn-warning:hover { background: #b45309; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2); }
+        
+        .lt-btn-secondary {
+            background: var(--lt-bg);
+            color: var(--lt-secondary);
+            border: 1px solid var(--lt-border);
+            font-weight: 700;
+            padding: 0.85rem 1.5rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .lt-btn-secondary:hover {
+            background: #e2e8f0;
+            color: var(--lt-text);
+        }
+
+        .lt-actions-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--lt-border);
+        }
+
+        .lt-image-container {
+            margin-top: 1rem;
+            border-radius: var(--lt-radius-sm);
+            overflow: hidden;
+            box-shadow: var(--lt-shadow);
+            border: 1px solid var(--lt-border);
+        }
+
+        .lt-image {
+            width: 100%;
+            height: auto;
+            max-height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* -------------------------------------
+           MODAL UI (Set Resolution Time)
+           ------------------------------------- */
+        .lt-modal .modal-content {
+            border-radius: var(--lt-radius-lg);
+            border: none;
+            box-shadow: var(--lt-shadow-lg);
+            overflow: hidden;
+            background: var(--lt-surface);
+        }
+        
+        .lt-modal .modal-header {
+            background: linear-gradient(135deg, var(--lt-primary-dark) 0%, var(--lt-primary) 100%);
+            color: white;
+            border: none;
+            padding: 1.5rem 2rem;
+        }
+
+        .lt-modal .modal-title {
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .lt-modal .modal-body {
+            padding: 2rem;
+            background: var(--lt-surface);
+        }
+        
+        .lt-modal .modal-footer {
+            background: var(--lt-bg);
+            border-top: 1px solid var(--lt-border);
+            padding: 1.25rem 2rem;
+            border-bottom-left-radius: var(--lt-radius-lg);
+            border-bottom-right-radius: var(--lt-radius-lg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .lt-modal-label {
+            font-weight: 800;
+            font-size: 0.8rem;
+            color: var(--lt-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lt-modal-label i {
+            color: var(--lt-primary);
+            background: var(--lt-primary-light);
+            padding: 0.4rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .priority-hints {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--lt-radius-sm);
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .hint-title {
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: var(--lt-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .priority-badge-hint {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            background: var(--lt-surface);
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid var(--lt-border);
+            box-shadow: var(--lt-shadow-sm);
+            width: fit-content;
+        }
+
+        @media (max-width: 768px) {
+            .lt-header-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .lt-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .lt-main {
+                padding: 1.5rem 0;
+            }
+
+            .lt-container {
+                padding: 0 1rem;
+            }
+
+            .lt-info-item {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .lt-actions-group {
+                flex-direction: column;
+            }
+            
+            .lt-input-group {
+                flex-direction: column;
+            }
+            
+            .lt-input-group .lt-btn-primary {
+                padding: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body class="lt-app">
+    <!-- Modern Header -->
+    <header class="lt-header">
+        <div class="lt-header-inner">
+            <div class="lt-header-row">
+                <div class="lt-breadcrumb">
+                    <a href="/admin/dashboard">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <i class="fas fa-chevron-right" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"></i>
+                    <a href="/admin/reports">
+                        <i class="fas fa-list"></i>
+                        Reports
+                    </a>
+                    <i class="fas fa-chevron-right" style="font-size: 0.75rem; color: rgba(255,255,255,0.5);"></i>
+                    <span>
+                        <i class="fas fa-file-alt"></i>
+                        Report Details
+                    </span>
+                </div>
+                <div class="lt-actions">
+                    <a href="/admin/reports" class="lt-btn">
+                        <i class="fas fa-arrow-left"></i> Back to Reports
+                    </a>
+                    <a href="/admin/dashboard" class="lt-btn">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="lt-main">
+        <div class="lt-container">
+            <div class="lt-content-grid">
+                <!-- Left Column: Report Details -->
+                <div class="lt-left-column">
+                    <!-- Main Report Details -->
+                    <div class="lt-report-card">
+                        <div class="lt-card-header">
+                            <h2 class="lt-card-title">
+                                <i class="fas fa-file-invoice"></i>
+                                Report Information
+                            </h2>
+                            <div class="lt-badges">
+                                <span class="lt-badge status-{{ report.status.lower().replace(' ', '-') }}">
+                                    {{ report.status }}
+                                </span>
+                                <span class="lt-priority {{ report.priority.lower() }}">
+                                    {{ report.priority }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="lt-card-body">
+                            <div class="lt-info-grid">
+                                
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-hashtag"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Tracking ID</div>
+                                        <div class="lt-tracking-id">{{ report.tracking_id }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Category & Department</div>
+                                        <div class="lt-info-value fw-bold" style="color: var(--lt-primary);">{{ report.category }} <i class="fas fa-arrow-right mx-2 text-muted" style="font-size: 0.75rem;"></i> {{ report.department }}</div>
+                                        {% if report.ai_confidence %}
+                                        <div class="lt-info-value text-muted" style="font-size: 0.85rem;"><i class="fas fa-robot me-1"></i> AI Confidence: {{ "%.1f"|format(report.ai_confidence) }}%</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-location-dot"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Location</div>
+                                        <div class="lt-info-value">{{ report.barangay }}{% if report.street %}, {{ report.street }}{% endif %}</div>
+                                        <div class="lt-info-value text-muted" style="font-size: 0.85rem;"><i class="fas fa-compass me-1"></i> {{ report.latitude }}, {{ report.longitude }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-user-circle"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Reporter</div>
+                                        <div class="lt-info-value">{{ report.citizen_name or 'Anonymous' }}</div>
+                                        <div class="lt-info-value text-muted" style="font-size: 0.85rem;">{{ report.citizen_email }}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Timeline</div>
+                                        <div class="lt-info-value"><strong>Submitted:</strong> <span data-time="{{ report.created_at.isoformat() + 'Z' }}">{{ report.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span></div>
+                                        {% if report.expected_resolution_time %}
+                                        <div class="lt-info-value"><strong>Expected Resolution:</strong> <span data-time="{{ report.expected_resolution_time.isoformat() + 'Z' }}">{{ report.expected_resolution_time.strftime('%B %d, %Y at %I:%M %p') }}</span></div>
+                                        {% endif %}
+                                        {% if report.actual_resolution_time %}
+                                        <div class="lt-info-value text-success"><strong>Actual Resolution:</strong> <span data-time="{{ report.actual_resolution_time.isoformat() + 'Z' }}">{{ report.actual_resolution_time.strftime('%B %d, %Y at %I:%M %p') }}</span></div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="lt-info-item">
+                                    <div class="lt-info-icon">
+                                        <i class="fas fa-align-left"></i>
+                                    </div>
+                                    <div class="lt-info-content">
+                                        <div class="lt-info-label">Description</div>
+                                        <div class="lt-info-value">{{ report.description }}</div>
+                                        {% if report.image_path %}
+                                        <div class="lt-image-container">
+                                            <img src="{{ url_for('citizen.serve_upload', filename=report.image_path) }}" 
+                                                 class="lt-image" alt="Report image">
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="lt-actions-group">
+                                {% if report.status != 'Resolved' %}
+                                <button class="lt-btn-primary lt-btn-success" onclick="confirmStatusUpdate('Resolved')">
+                                    <i class="fas fa-check-circle"></i> Mark Resolved
+                                </button>
+                                <button class="lt-btn-primary lt-btn-warning" data-bs-toggle="modal" data-bs-target="#resolutionTimeModal">
+                                    <i class="fas fa-stopwatch"></i> Set Resolution Time
+                                </button>
+                                {% endif %}
+                                {% if report.status == 'Pending' %}
+                                <button class="lt-btn-primary" onclick="confirmStatusUpdate('In Progress')">
+                                    <i class="fas fa-play-circle"></i> Start Progress
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Messages Only -->
+                <div class="lt-right-column">
+                    <!-- Messages Section -->
+                    <div class="lt-message-section">
+                        <div class="lt-message-card">
+                            <div class="lt-message-header">
+                                <h3 class="lt-message-title">
+                                    <i class="fas fa-comments"></i>
+                                    Communication
+                                </h3>
+                            </div>
+                            
+                            <div class="lt-messages-container">
+                                {% for message in messages %}
+                                <div class="lt-message-item">
+                                    <div class="lt-message-item-header">
+                                        <div class="lt-message-sender">
+                                            {{ message.sender_name }}
+                                            <span class="lt-message-badge {{ message.sender_type }}">
+                                                {% if message.sender_type == 'admin' %}
+                                                Admin
+                                                {% else %}
+                                                Citizen
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        <div class="lt-message-time" data-time-short="{{ message.timestamp.isoformat() + 'Z' }}">{{ message.timestamp.strftime('%m/%d %H:%M') }}</div>
+                                    </div>
+                                    <div class="lt-message-text">{{ message.message }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="lt-message-form">
+                                <form id="messageForm" onsubmit="sendMessage(event)" action="/admin/message/{{ report.id }}">
+                                    <div class="lt-input-group">
+                                        <input type="text" class="lt-form-control" id="messageInput" name="message"
+                                               placeholder="Type your message here..." required>
+                                        <button type="submit" class="lt-btn-primary">
+                                            <i class="fas fa-paper-plane"></i> Send
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Feedback Section -->
+                    <div class="lt-feedback-section" id="feedback">
+                        <div class="lt-feedback-card">
+                            <div class="lt-feedback-header">
+                                <h3 class="lt-feedback-title">
+                                    <i class="fas fa-star"></i>
+                                    Citizen Feedback
+                                </h3>
+                            </div>
+                            
+                            <div class="lt-feedback-content">
+                                {% if report.satisfaction_rating %}
+                                    <div class="lt-feedback-rating">
+                                        <div class="lt-feedback-label">Rating:</div>
+                                        <div class="lt-feedback-stars">
+                                            {% for i in range(1, 6) %}
+                                                {% if i <= report.satisfaction_rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-muted"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <span class="lt-feedback-score">{{ report.satisfaction_rating }}/5</span>
+                                    </div>
+                                    
+                                    {% if report.satisfaction_comment %}
+                                    <div class="lt-feedback-comment">
+                                        <div class="lt-feedback-label">Comment:</div>
+                                        <div class="lt-feedback-text" id="feedbackText">
+                                            <div class="feedback-content" id="feedbackContent">{{ report.satisfaction_comment }}</div>
+                                            {% if report.satisfaction_comment|length > 200 %}
+                                                <button class="btn-expand" onclick="toggleFeedbackExpand()" id="expandBtn">
+                                                    <i class="fas fa-chevron-down"></i> Read More
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="lt-feedback-meta">
+                                        <div class="lt-feedback-date">
+                                            <i class="fas fa-calendar me-2"></i>
+                                            Submitted: {{ report.feedback_submitted_at.strftime('%B %d, %Y at %I:%M %p') }}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="lt-feedback-empty">
+                                        <div class="lt-feedback-empty-icon">
+                                            <i class="fas fa-star-half-alt text-muted"></i>
+                                        </div>
+                                        <div class="lt-feedback-empty-text">
+                                            <strong>No feedback yet</strong>
+                                            <p class="text-muted mb-0">Feedback will appear here once the citizen submits their rating and comments.</p>
+                                        </div>
+                                        {% if report.status == 'Resolved' %}
+                                            <div class="lt-feedback-pending">
+                                                <small class="text-info">
+                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    This report is resolved and ready for citizen feedback
+                                                </small>
+                                            </div>
+                                        {% else %}
+                                            <div class="lt-feedback-pending">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    Feedback will be available after the report is resolved
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let pendingStatusUpdate = null;
+
+        function confirmStatusUpdate(newStatus) {
+            pendingStatusUpdate = newStatus;
+            const modal = new bootstrap.Modal(document.getElementById('statusConfirmModal'));
+            
+            const modalTitle = document.getElementById('statusModalTitle');
+            const modalIcon = document.getElementById('statusModalIcon');
+            const modalHeading = document.getElementById('statusModalHeading');
+            const modalMessage = document.getElementById('statusModalMessage');
+            const confirmBtn = document.getElementById('confirmStatusBtn');
+            
+            if (newStatus === 'Resolved') {
+                modalTitle.innerHTML = '<i class="fas fa-check-circle text-white opacity-75"></i> Mark Resolved';
+                modalIcon.className = 'fas fa-check-circle fa-4x text-success mb-3';
+                modalHeading.textContent = 'Resolve Report?';
+                modalMessage.textContent = 'Are you sure you want to mark this report as completely resolved?';
+                confirmBtn.className = 'lt-btn-primary lt-btn-success';
+                confirmBtn.innerHTML = '<i class="fas fa-check"></i> Yes, Resolve It';
+            } else if (newStatus === 'In Progress') {
+                modalTitle.innerHTML = '<i class="fas fa-play-circle text-white opacity-75"></i> Start Progress';
+                modalIcon.className = 'fas fa-spinner fa-4x text-info mb-3 fa-spin-hover';
+                modalHeading.textContent = 'Start Progress?';
+                modalMessage.textContent = 'Are you sure you want to start working on this report?';
+                confirmBtn.className = 'lt-btn-primary bg-info text-white border-0';
+                confirmBtn.innerHTML = '<i class="fas fa-play"></i> Yes, Start Progress';
+            }
+            
+            modal.show();
+        }
+
+        async function processStatusUpdate() {
+            if (!pendingStatusUpdate) return;
+            
+            const confirmBtn = document.getElementById('confirmStatusBtn');
+            const originalHtml = confirmBtn.innerHTML;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            confirmBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('status', pendingStatusUpdate);
+                
+                const response = await fetch(`/admin/update_status/{{ report.id }}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('Failed to update status: ' + result.error);
+                    confirmBtn.innerHTML = originalHtml;
+                    confirmBtn.disabled = false;
+                }
+            } catch (error) {
+                alert('Error updating status: ' + error.message);
+                confirmBtn.innerHTML = originalHtml;
+                confirmBtn.disabled = false;
+            }
+        }
+        
+        function setResolutionTime() {
+            const modal = new bootstrap.Modal(document.getElementById('resolutionTimeModal'));
+            modal.show();
+        }
+        
+        function saveResolutionTime() {
+            const hours = document.getElementById('resolutionHours').value;
+            
+            if (hours && !isNaN(hours)) {
+                // Calculate actual expected resolution time
+                const now = new Date();
+                const expectedTime = new Date(now.getTime() + (hours * 60 * 60 * 1000));
+                const expectedTimeISO = expectedTime.toISOString();
+                
+                console.log('Setting resolution time:', { hours, expectedTimeISO });
+                
+                fetch(`/admin/set_resolution_time/{{ report.id }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `hours=${hours}&expected_time=${encodeURIComponent(expectedTimeISO)}`
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
+                .then(result => {
+                    console.log('Response result:', result);
+                    if (result.success) {
+                        // Close modal and show success message
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('resolutionTimeModal'));
+                        modal.hide();
+                        
+                        // Show success toast
+                        showToast('Resolution time set successfully!', 'success');
+                        
+                        // Optionally reload after a short delay to see the updated time
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        alert('Failed to set resolution time: ' + (result.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error setting resolution time: ' + error.message);
+                });
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-radius: 12px; border: none; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600;';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                <span class="fw-semibold">${message}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 150);
+            }, 3000);
+        }
+        
+        document.getElementById('messageForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            try {
+                const response = await fetch(`/admin/message/{{ report.id }}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.error || 'Failed to send message');
+                }
+            } catch (error) {
+                alert('Error sending message: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+        
+        function toggleFeedbackExpand() {
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackContent = document.getElementById('feedbackContent');
+            const expandBtn = document.getElementById('expandBtn');
+            
+            if (feedbackText && feedbackContent && expandBtn) {
+                const isExpanded = feedbackContent.classList.contains('expanded');
+                
+                if (isExpanded) {
+                    // Collapse
+                    feedbackContent.style.maxHeight = '120px';
+                    feedbackContent.classList.remove('expanded');
+                    expandBtn.innerHTML = '<i class="fas fa-chevron-down"></i> Read More';
+                } else {
+                    // Expand
+                    feedbackContent.style.maxHeight = feedbackContent.scrollHeight + 'px';
+                    feedbackContent.classList.add('expanded');
+                    expandBtn.innerHTML = '<i class="fas fa-chevron-up"></i> Read Less';
+                }
+            }
+        }
+        
+        // Initialize local time displays
+        document.addEventListener('DOMContentLoaded', function () {
+            initAdminMap();
+            updateStatusSelect();
+            
+            // Handle feedback hash navigation
+            if (window.location.hash === '#feedback') {
+                setTimeout(() => {
+                    const feedbackSection = document.getElementById('feedback');
+                    if (feedbackSection) {
+                        feedbackSection.scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+                }, 100);
+            }
+            
+            // Full format with AM/PM
+            document.querySelectorAll('[data-time]').forEach(el => {
+                const timeAttr = el.getAttribute('data-time');
+                if (timeAttr) {
+                    const dt = new Date(timeAttr);
+                    if (!isNaN(dt)) {
+                        let localTimeStr = dt.toLocaleString('en-US', {
+                            year: 'numeric', month: 'long', day: 'numeric', 
+                            hour: '2-digit', minute: '2-digit'
+                        }).replace(', ', ' at ', 1);
+                        el.textContent = localTimeStr;
+                    }
+                }
+            });
+            // Short format
+            document.querySelectorAll('[data-time-short]').forEach(el => {
+                const timeAttr = el.getAttribute('data-time-short');
+                if (timeAttr) {
+                    const dt = new Date(timeAttr);
+                    if (!isNaN(dt)) {
+                        let localTimeStr = dt.toLocaleString('en-US', {
+                            month: '2-digit', day: '2-digit', 
+                            hour: '2-digit', minute: '2-digit', hour12: false
+                        });
+                        el.textContent = localTimeStr.replace(', ', ' ');
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- Resolution Time Modal (UPGRADED UI) -->
+    <div class="modal fade lt-modal" id="resolutionTimeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-stopwatch text-white opacity-75"></i>
+                        Set Expected Resolution Time
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="resolutionTimeForm">
+                        <div class="mb-2">
+                            <label for="resolutionHours" class="lt-modal-label">
+                                <i><i class="fas fa-hourglass-half"></i></i>
+                                Expected Resolution Time (Hours)
+                            </label>
+                            <input type="number" class="lt-form-control" id="resolutionHours" name="hours" 
+                                   min="1" max="168" value="24" required 
+                                   placeholder="e.g., 24">
+                            
+                            <div class="priority-hints">
+                                <div class="hint-title">
+                                    <i class="fas fa-info-circle"></i> Standard Response Times
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <span class="priority-badge-hint"><span class="text-danger fw-bold">Urgent:</span> 1 to 6 hours</span>
+                                    <span class="priority-badge-hint"><span class="text-warning fw-bold">High:</span> 6 to 12 hours</span>
+                                    <span class="priority-badge-hint"><span class="text-info fw-bold">Medium:</span> 12 to 24 hours</span>
+                                    <span class="priority-badge-hint"><span class="text-success fw-bold">Low:</span> 24 to 168 hours</span>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="lt-btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="lt-btn-primary" onclick="saveResolutionTime()">
+                        <i class="fas fa-save"></i> Save Time
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Status Update Confirmation Modal -->
+    <div class="modal fade lt-modal" id="statusConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="statusModalTitle">
+                        <i class="fas fa-exclamation-circle text-white opacity-75"></i>
+                        Confirm Action
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <i id="statusModalIcon" class="fas fa-question-circle fa-4x text-primary mb-3"></i>
+                    <h4 class="mb-3" id="statusModalHeading">Update Status</h4>
+                    <p class="text-muted mb-0" id="statusModalMessage">Are you sure you want to change the status?</p>
+                </div>
+                <div class="modal-footer justify-content-center border-top-0 pt-0">
+                    <button type="button" class="lt-btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </button>
+                    <button type="button" class="lt-btn-primary" id="confirmStatusBtn" onclick="processStatusUpdate()">
+                        <i class="fas fa-check"></i> Yes, Proceed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
